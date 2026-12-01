@@ -1,0 +1,2938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HoopMatrix 3D Lab — MTH 101 Linear Algebra &amp; Basketball</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #F1F5F9;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --sage: #0F766E;
+      --sage-light: #CCFBF1;
+      --terracotta: #0284C7;
+      --terracotta-light: #E0F2FE;
+      --slate: #0F172A;
+      --muted: #475569;
+      --border: rgba(148, 163, 184, 0.35);
+    }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--slate);
+      font-size: 16px;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    svg, canvas, img {
+      max-width: 100%;
+    }
+    .soft-card {
+      min-width: 0;
+    }
+    @media (max-width: 767px) {
+      button, select, input[type="text"], input[type="number"] {
+        min-height: 44px;
+      }
+      .mat-cell {
+        min-width: 32px;
+        min-height: 32px;
+      }
+      #closeJokeBtn {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .soft-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    /* Dark Mode */
+    body[data-theme="dark"] {
+      background-color: #13191C;
+      color: #E5E9EC;
+    }
+    body[data-theme="dark"] .soft-card {
+      background-color: #1B2327;
+      border-color: #2B363C;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+    body[data-theme="dark"] .bg-\[\#FAF9F6\],
+    body[data-theme="dark"] .bg-white {
+      background-color: #222C31 !important;
+      border-color: #323F46 !important;
+    }
+    body[data-theme="dark"] .text-\[\#2C3639\] { color: #E8ECEE !important; }
+    body[data-theme="dark"] .text-\[\#6B7578\] { color: #9AA6AC !important; }
+    body[data-theme="dark"] .border-\[\#E2DDD3\] { border-color: #313D44 !important; }
+    body[data-theme="dark"] .mat-0 { background-color: #2A353B; color: #9AA6AC; }
+    body[data-theme="dark"] .mat-empty { background-color: #1A2226; border-color: #2F3B42; }
+
+    /* Neon Mode */
+    body[data-theme="neon"] {
+      background-color: #090E12;
+      color: #E6FFF7;
+    }
+    body[data-theme="neon"] .soft-card {
+      background-color: #0F171E;
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.14);
+    }
+    body[data-theme="neon"] .ticker-wrap {
+      background: linear-gradient(90deg, #061C17 0%, #0D3B2E 50%, #061C17 100%);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    body[data-theme="neon"] .bg-\[\#FAF9F6\],
+    body[data-theme="neon"] .bg-white {
+      background-color: #131E27 !important;
+      border-color: rgba(52, 211, 153, 0.3) !important;
+    }
+    body[data-theme="neon"] .text-\[\#2C3639\] { color: #E6FFF7 !important; }
+    body[data-theme="neon"] .text-\[\#6B7578\] { color: #7DD3C0 !important; }
+    body[data-theme="neon"] .border-\[\#E2DDD3\] { border-color: rgba(52, 211, 153, 0.32) !important; }
+    body[data-theme="neon"] .mat-1 { background-color: #10B981; color: #04120D; box-shadow: 0 0 8px rgba(16, 185, 129, 0.65); }
+    body[data-theme="neon"] .mat-0 { background-color: #1A2632; color: #64748B; }
+    body[data-theme="neon"] .mat-empty { background-color: #0D141A; border-color: rgba(52, 211, 153, 0.25); }
+    /* Running quote ticker */
+    .ticker-wrap {
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(90deg, #0F172A 0%, #0F4C5C 50%, #0F172A 100%);
+      color: #F6F4EF;
+      height: 40px;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      will-change: transform;
+    }
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      padding-right: 64px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+    /* Matrix cells */
+    .mat-cell {
+      width: 24px;
+      height: 24px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .mat-cell:hover {
+      transform: scale(1.14);
+      outline: 2px solid var(--terracotta);
+    }
+    .mat-1 {
+      background-color: #5F7D6A;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .mat-0 {
+      background-color: #EFECE6;
+      color: #7E878A;
+      font-weight: 500;
+    }
+    .mat-empty {
+      background-color: #FAF9F6;
+      color: #C7C2B8;
+      border: 1px dashed #DED9CE;
+    }
+    .zone-btn {
+      transition: all 0.18s ease;
+    }
+    .zone-btn.active {
+      background-color: var(--sage);
+      color: white;
+      border-color: var(--sage);
+      box-shadow: 0 3px 10px rgba(95, 125, 106, 0.28);
+    }
+    #toast, #jokePopup {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .court-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 45 !important;
+      border-radius: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 12px 16px !important;
+      background: #F6F4EF !important;
+    }
+    .court-fullscreen #threeContainer {
+      aspect-ratio: auto !important;
+      min-height: 0 !important;
+      flex: 1 1 0% !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Entry / Exit Math Gate Modal -->
+  <div id="mathGateModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#2C3639]/75 backdrop-blur-sm p-4">
+    <div class="bg-white border border-[#E2DDD3] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-center">
+      <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#E8EFEA] text-[#3B5545]" id="gateBadge">
+        Quick Math Warm-Up
+      </div>
+      <h2 class="text-xl font-bold text-[#2C3639]" id="gateTitle">Welcome to HoopMatrix 3D Lab</h2>
+      <p class="text-xs sm:text-sm text-[#6B7578]" id="gateSubtitle">
+        It will only take a few seconds &mdash; solve this quick problem before you enter!
+      </p>
+      <div class="py-4 px-5 rounded-xl bg-[#FAF9F6] border border-[#E2DDD3]">
+        <div class="text-2xl font-bold mono text-[#2C3639]" id="gateQuestion">3 + 4 = ?</div>
+      </div>
+      <form id="gateForm" class="space-y-3">
+        <input id="gateAnswerInput" type="number" step="any" required placeholder="Type your answer..." class="w-full px-4 py-2.5 rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] text-center text-base font-semibold mono focus:outline-none focus:border-[#5F7D6A]" />
+        <p id="gateError" class="text-xs text-rose-600 font-medium hidden">Not quite! Give it another quick try.</p>
+        <div class="flex items-center gap-2">
+          <button type="submit" id="gateSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-[#5F7D6A] hover:bg-[#4D6857] text-white font-semibold text-sm cursor-pointer transition">
+            Unlock &amp; Enter
+          </button>
+          <button type="button" id="gateCancelExitBtn" class="hidden py-2.5 px-4 rounded-xl bg-[#EFECE6] hover:bg-[#E2DDD3] text-[#2C3639] font-semibold text-xs cursor-pointer transition">
+            Stay Here
+          </button>
+        </div>
+        <button type="button" id="instructorQuickEnterBtn" class="w-full py-1.5 text-xs font-medium text-[#5F7D6A] hover:text-[#3B5545] underline underline-offset-2 cursor-pointer transition">
+          Instructor Quick-Enter (Skip Warm-Up)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Farewell Summary Overlay (after solving Exit Math Gate) -->
+  <div id="farewellModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#2C3639]/80 backdrop-blur-sm p-4">
+    <div class="bg-white border border-[#E2DDD3] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-center">
+      <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#FAEDE6] text-[#B55F38]">
+        Session Complete
+      </div>
+      <h2 class="text-xl font-bold text-[#2C3639]">Great Shooting &amp; Linear Algebra!</h2>
+      <p class="text-sm text-[#6B7578]" id="farewellStatsText">
+        You completed your MTH 101 HoopMatrix session. You can download your CSV or return to the court anytime.
+      </p>
+      <div class="flex items-center justify-center gap-2.5 pt-2">
+        <button id="farewellCsvBtn" type="button" class="px-4 py-2 rounded-xl bg-[#2C3639] hover:bg-[#1E2628] text-white text-xs font-semibold cursor-pointer transition">
+          Download CSV
+        </button>
+        <button id="returnToCourtBtn" type="button" class="px-4 py-2 rounded-xl bg-[#5F7D6A] hover:bg-[#4D6857] text-white text-xs font-semibold cursor-pointer transition">
+          Return to Court
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Continuous Flowing Science & Math Quote Bar (Non-Repeating) -->
+  <header id="tickerHeader" class="ticker-wrap border-b border-black/10 sticky top-0 z-30" title="Hover to pause">
+    <div id="tickerTrack" class="ticker-track"></div>
+  </header>
+
+  <!-- Main Command-Center Cockpit -->
+  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4 flex-1">
+
+    <!-- Futuristic Command Header -->
+    <section class="rounded-2xl bg-gradient-to-r from-[#0B1120] via-[#0F2438] to-[#0B1120] text-white p-4 sm:p-5 border border-sky-400/20 shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">IISER Mohali &bull; MTH 101</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/30">SportVU Matrix Engine</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-amber-300 border border-white/15">Concept &amp; Credit: Prince Yadav</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-100 to-emerald-200 bg-clip-text text-transparent">
+          HOOPMATRIX 3D &mdash; LIVE COURT &amp; LINEAR ALGEBRA COCKPIT
+        </h1>
+        <p class="text-xs text-slate-300 max-w-3xl leading-relaxed">
+          From Facebook&rsquo;s <span class="mono text-sky-300">0/1</span> adjacency matrices to 3D basketball: every shot feeds Matrix <span class="mono text-emerald-300">A</span>, drives the live flowchart, and computes <span class="mono text-amber-300">B&middot;B<sup>T</sup></span>, Cosine %, and Eigenvector <span class="mono text-emerald-300">u<sub>1</sub></span>.
+        </p>
+      </div>
+
+      <div class="shrink-0">
+        <div class="flex md:hidden items-center justify-between gap-2">
+          <button id="mobileMenuBtn" type="button" aria-expanded="false" aria-controls="heroActionsMenu" class="w-full px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-sm font-semibold flex items-center justify-between cursor-pointer">
+            <span>Arena Controls &amp; Audio</span>
+            <span id="mobileMenuIcon">&#9776;</span>
+          </button>
+        </div>
+        <div id="heroActionsMenu" class="hidden md:flex flex-wrap items-center gap-2 mt-2.5 md:mt-0">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-white/15 bg-white/10">
+            <button id="musicToggleBtn" type="button" class="text-emerald-300 text-xs font-semibold flex items-center gap-1 cursor-pointer">
+              <span>&#9835;</span>
+              <span id="musicLabel">Music: On</span>
+            </button>
+            <select id="musicTrackSelect" aria-label="Background Music Track" class="bg-[#0F172A] text-white text-xs font-medium rounded-lg px-2 py-0.5 border border-white/15 focus:outline-none cursor-pointer">
+              <option value="lofi">Lo-Fi Rhodes</option>
+              <option value="zen">Zen Acoustic Pad</option>
+              <option value="jazz">Midnight Jazz</option>
+              <option value="pulse">Calm Study Pulse</option>
+            </select>
+          </div>
+          <button id="soundToggleBtn" type="button" class="px-3 py-2 rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition">
+            <span id="soundIcon">&#128266;</span>
+            <span id="soundLabel">Sound On</span>
+          </button>
+          <button id="demoBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 text-xs font-semibold cursor-pointer transition">
+            3-Player Demo
+          </button>
+          <button id="triggerJokeBtn" type="button" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-xs font-semibold cursor-pointer transition">
+            Math Joke
+          </button>
+          <button id="exportCsvBtn" type="button" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer transition">
+            Export CSV
+          </button>
+          <div class="inline-flex p-1 rounded-xl border border-white/15 bg-white/5" role="group" aria-label="Theme Mode">
+            <button type="button" data-theme-btn="light" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500 text-white cursor-pointer transition">Light</button>
+            <button type="button" data-theme-btn="dark" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300 cursor-pointer transition">Dark</button>
+            <button type="button" data-theme-btn="neon" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-300 cursor-pointer transition">Neon</button>
+          </div>
+          <button id="leaveSessionBtn" type="button" class="px-3 py-2 rounded-xl border border-rose-400/30 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-semibold cursor-pointer transition">
+            Leave
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Telemetry & Player Roster Bar -->
+    <section class="soft-card p-3.5 sm:p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-[#E2E8F0]/70 border border-[#CBD5E1]" role="group" aria-label="Game Mode">
+            <button id="modeSingleBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition bg-[#0F172A] text-white">Single Player</button>
+            <button id="modeMultiBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition text-[#475569]">Multiplayer</button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap" id="playerTabs"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5">
+            <label for="editPlayerNameInput" class="text-[11px] font-semibold text-[#475569]">Player:</label>
+            <input id="editPlayerNameInput" type="text" maxlength="20" placeholder="Player name..." class="px-2.5 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white/80 focus:outline-none focus:border-[#0F766E] w-32 font-semibold text-[#0F172A]" />
+          </div>
+          <div id="multiplayerAddGroup" class="hidden flex items-center gap-1.5">
+            <input id="newPlayerName" type="text" maxlength="20" placeholder="New player..." class="px-2.5 py-1.5 text-xs rounded-xl border border-[#CBD5E1] bg-white/80 focus:outline-none focus:border-[#0F766E] w-28" />
+            <button id="addPlayerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#0D5F59] text-white text-xs font-semibold cursor-pointer transition">+ Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Metric Live Telemetry Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div class="rounded-xl px-3 py-2 bg-[#0F172A] text-white flex items-center justify-between">
+          <span class="text-[11px] text-slate-400">Shots</span>
+          <span class="text-sm font-bold mono"><span id="statAttempts">0</span>/25</span>
+        </div>
+        <div class="rounded-xl px-3 py-2 bg-[#0F172A] text-white flex items-center justify-between">
+          <span class="text-[11px] text-slate-400">Made</span>
+          <span class="text-sm font-bold mono text-emerald-400" id="statMade">0</span>
+        </div>
+        <div class="rounded-xl px-3 py-2 bg-[#0F172A] text-white flex items-center justify-between">
+          <span class="text-[11px] text-slate-400">FG%</span>
+          <span class="text-sm font-bold mono text-sky-300" id="statPct">0.0%</span>
+        </div>
+        <div class="rounded-xl px-3 py-2 bg-[#0F172A] text-white flex items-center justify-between">
+          <span class="text-[11px] text-slate-400">PPS</span>
+          <span class="text-sm font-bold mono text-amber-300" id="statPps">0.00</span>
+        </div>
+        <div class="rounded-xl px-3 py-2 bg-[#0F172A] text-white flex items-center justify-between col-span-2 sm:col-span-1">
+          <span class="text-[11px] text-slate-400">Clock</span>
+          <span class="text-xs font-bold mono text-emerald-300" id="liveTimerDisplay">0.00000 s</span>
+        </div>
+        <span class="hidden" id="avgTimeDisplay">0.00000 s</span>
+      </div>
+    </section>
+
+    <!-- Primary Split Cockpit: 3D Arena (Left 7 cols) + Tabbed Analytics Dock (Right 5 cols) -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+
+      <!-- LEFT: 3D ARENA STAGE -->
+      <div id="courtCard" class="xl:col-span-7 soft-card p-3.5 sm:p-4 flex flex-col">
+        <!-- NBA Live Broadcast & Adjustable Anchor Controls -->
+        <div class="mb-2.5 p-2.5 rounded-xl bg-[#0F172A] text-white space-y-2 border border-sky-400/20">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500 text-white shrink-0 animate-pulse">Live</span>
+              <p id="nbaCommentaryText" class="text-xs sm:text-sm font-medium truncate text-slate-100">
+                Welcome to IISER Mohali Arena! Step behind the arc and let it fly!
+              </p>
+            </div>
+            <span id="shotFeedbackBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-sky-200 shrink-0">
+              Ready
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1.5 border-t border-white/10 text-[11px]">
+            <button id="anchorToggleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#0F766E] hover:bg-[#0D5F59] text-white font-semibold cursor-pointer transition">
+              Anchor Voice: On
+            </button>
+            <select id="voiceSelect" aria-label="Anchor Voice" class="bg-[#1E293B] text-white rounded-lg px-2 py-1 border border-white/15 max-w-[130px] focus:outline-none cursor-pointer">
+              <option value="">Default Anchor</option>
+            </select>
+            <div class="flex items-center gap-1">
+              <label for="broadcastVol" class="text-slate-300">Vol:</label>
+              <input id="broadcastVol" type="range" min="0" max="1" step="0.05" value="0.85" class="w-14 accent-sky-400 cursor-pointer" />
+            </div>
+            <div class="flex items-center gap-1">
+              <label for="anchorRate" class="text-slate-300">Pace:</label>
+              <input id="anchorRate" type="range" min="0.8" max="1.4" step="0.05" value="1.10" class="w-14 accent-emerald-400 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Viewport Container with Telemetry HUD & Corner Full Screen Button -->
+        <div class="relative w-full flex-1 flex flex-col min-h-[290px]">
+          <div class="absolute top-3 left-3 z-20 px-3 py-1.5 rounded-xl bg-[#0F172A]/80 text-[#E2E8F0] text-[11px] mono backdrop-blur-md border border-sky-400/30 pointer-events-none flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="hudTelemetry">Z1 &bull; 3pt &bull; 0/5</span>
+          </div>
+          <button id="fullscreenCourtBtn" type="button" title="Toggle Full Screen" class="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-xl bg-[#0F172A]/85 hover:bg-[#0F172A] text-white text-xs font-semibold shadow-md backdrop-blur-md border border-white/15 cursor-pointer transition">
+            &#x26F6; Full Screen
+          </button>
+          <div id="threeContainer" class="relative w-full rounded-2xl overflow-hidden border border-[#CBD5E1] bg-[#0F172A] cursor-pointer" style="aspect-ratio: 16 / 10;"></div>
+        </div>
+
+        <!-- Compact Shooting & Arena Controls Below 3D Stage -->
+        <div class="mt-3 space-y-2.5">
+          <!-- Timing Sweet-Spot Meter -->
+          <div>
+            <div class="flex justify-between text-[11px] font-semibold text-[#475569] mb-1">
+              <span>Shot Timing Sweet-Spot</span>
+              <span id="zoneOddsLabel" class="mono text-[#0F766E]">Zone: Left Corner 3 (3 pts)</span>
+            </div>
+            <div class="relative h-4 rounded-full bg-[#E2E8F0] border border-[#CBD5E1] overflow-hidden">
+              <div id="sweetSpotBand" class="absolute top-0 bottom-0 bg-emerald-500/35 border-x border-emerald-600/60" style="left: 38%; width: 24%;"></div>
+              <div id="meterNeedle" class="absolute top-0 bottom-0 w-2 bg-sky-600 rounded-full shadow" style="left: 50%;"></div>
+            </div>
+          </div>
+
+          <!-- Primary Shoot + Sim Row -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="shootBtn" type="button" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0F766E] to-[#0284C7] hover:opacity-95 text-white font-bold text-sm shadow-md cursor-pointer transition">
+              Shoot Ball (Space)
+            </button>
+            <button id="sim5Btn" type="button" class="py-2.5 px-3 rounded-xl bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0F172A] font-semibold text-xs cursor-pointer transition">+5 Sim</button>
+            <button id="simAllBtn" type="button" class="py-2.5 px-3 rounded-xl bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0F172A] font-semibold text-xs cursor-pointer transition">Fill 25</button>
+            <button id="resetPlayerBtn" type="button" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-semibold text-xs cursor-pointer transition">Reset</button>
+          </div>
+
+          <!-- Zone Selector Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" id="zoneButtons"></div>
+
+          <!-- Environment & Mode Controls (Cam, Floor, Ball, Level 2, Heatmap, Weights) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-1">
+            <select id="cameraSelect" aria-label="Camera Angle" class="px-2.5 py-1.5 rounded-xl border border-[#CBD5E1] bg-white/80 text-xs font-semibold text-[#0F172A] cursor-pointer">
+              <option value="cinematic" selected>Cam: Cinematic</option>
+              <option value="broadcast">Cam: Broadcast</option>
+              <option value="pov">Cam: Shooter POV</option>
+              <option value="top">Cam: Top-Down</option>
+              <option value="rim">Cam: Rim Cam</option>
+            </select>
+            <select id="floorSelect" aria-label="Floor Pattern" class="px-2.5 py-1.5 rounded-xl border border-[#CBD5E1] bg-white/80 text-xs font-semibold text-[#0F172A] cursor-pointer">
+              <option value="maple">Floor: Classic Maple</option>
+              <option value="sage">Floor: IISER Sage</option>
+              <option value="midnight">Floor: Midnight</option>
+              <option value="sunset">Floor: Sunset</option>
+              <option value="oak">Floor: White Oak</option>
+              <option value="cyber">Floor: Cyber Grid</option>
+            </select>
+            <select id="ballSelect" aria-label="Ball Design" class="px-2.5 py-1.5 rounded-xl border border-[#CBD5E1] bg-white/80 text-xs font-semibold text-[#0F172A] cursor-pointer col-span-2 sm:col-span-1">
+              <option value="classic">Ball: Terracotta</option>
+              <option value="sage">Ball: Sage &amp; Cream</option>
+              <option value="gold">Ball: Gold</option>
+              <option value="neon">Ball: Neon</option>
+              <option value="ocean">Ball: Ocean</option>
+              <option value="crimson">Ball: Crimson</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="level2ToggleBtn" type="button" class="px-2.5 py-1 rounded-lg border border-[#CBD5E1] bg-white/80 text-[11px] font-semibold text-[#0F172A] cursor-pointer transition">Level 2: Wind &amp; Defender (Off)</button>
+              <button id="heatmapToggleBtn" type="button" class="px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-[11px] font-semibold text-emerald-800 cursor-pointer transition">Court Heatmap: On</button>
+            </div>
+            <span id="windBadge" class="hidden px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-semibold mono">Wind: 0%</span>
+          </div>
+
+          <div class="p-2 rounded-xl bg-white/60 border border-[#CBD5E1]">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-bold text-[#0F172A]">Zone Point Weights (EV)</span>
+              <button id="resetWeightsBtn" type="button" class="text-[11px] font-semibold text-[#0F766E] hover:underline cursor-pointer">Reset 3/3/3/2/2</button>
+            </div>
+            <div id="zoneWeightsInputs" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: TABBED LINEAR ALGEBRA & SCOUT DOCK -->
+      <div class="xl:col-span-5 soft-card p-3.5 sm:p-4 flex flex-col">
+        <!-- Dock Navigation Tabs -->
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#0F172A] mb-3" role="tablist">
+          <button type="button" data-dock-tab="flowchart" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold bg-sky-500 text-slate-950 cursor-pointer transition">Flowchart</button>
+          <button type="button" data-dock-tab="matrixA" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold text-slate-300 hover:text-white cursor-pointer transition">Matrix A</button>
+          <button type="button" data-dock-tab="similarity" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold text-slate-300 hover:text-white cursor-pointer transition">B&middot;B&#x1D40; &amp; u&#x2081;</button>
+          <button type="button" data-dock-tab="scout" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold text-slate-300 hover:text-white cursor-pointer transition">Scout &amp; Notes</button>
+        </div>
+
+        <!-- TAB 1: Live Flowchart -->
+        <div id="dockPanel-flowchart" class="dock-panel flex-1 flex flex-col space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-[#0F172A]">Live Matrix-to-Flowchart Engine</h2>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Real-Time</span>
+          </div>
+          <div class="flex-1 min-h-[320px] bg-white/80 rounded-2xl border border-[#CBD5E1] p-2 flex items-center justify-center overflow-hidden">
+            <svg id="flowchartSvg" viewBox="0 0 600 360" class="w-full h-full max-h-[420px]"></svg>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-[#0F172A] flex items-center justify-between gap-2">
+            <div><span class="font-bold">Dominant Zone:</span> <span id="dominantZoneText" class="mono text-[#0F766E] font-semibold">Shoot to reveal</span></div>
+            <div class="text-[#475569] mono text-[11px]" id="matrixTransformFormula">v = A &middot; 1<sub>25</sub></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Matrix A (5 x 25) -->
+        <div id="dockPanel-matrixA" class="dock-panel hidden flex-1 flex flex-col space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-[#0F172A]">Binary Matrix <span class="mono text-[#0F766E]">A</span> (5 &times; 25)</h2>
+              <p class="text-[11px] text-[#475569]">Tap any <span class="mono font-bold">0</span> or <span class="mono font-bold">1</span> cell to flip it live.</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="inline-flex items-center gap-1"><span class="mat-cell mat-1 !w-4 !h-4 !text-[10px]">1</span> Made</span>
+              <span class="inline-flex items-center gap-1"><span class="mat-cell mat-0 !w-4 !h-4 !text-[10px]">0</span> Miss</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto pb-2 bg-white/75 rounded-2xl border border-[#CBD5E1] p-3">
+            <div id="matrixAContainer" class="min-w-[720px]"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: B * B^T, Cosine %, Eigenvector u1 & Class Sync -->
+        <div id="dockPanel-similarity" class="dock-panel hidden flex-1 flex flex-col space-y-3 overflow-y-auto">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-[#0F172A]">Multi-Player Similarity (<span class="mono text-[#0284C7]" id="simModeTitle">B &middot; B<sup>T</sup></span>)</h2>
+            <span id="topPairBadge" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-[11px] font-bold">Add 2+ players</span>
+          </div>
+
+          <div class="bg-white/80 rounded-xl p-3 border border-[#CBD5E1] overflow-x-auto">
+            <div class="text-[11px] font-bold text-[#0F172A] mb-1.5 flex justify-between">
+              <span>Matrix <span class="mono text-[#0F766E]">B</span> (Players &times; Zones)</span>
+              <span class="mono text-[#475569]" id="dimBLabel">1 &times; 5</span>
+            </div>
+            <div id="matrixBContainer"></div>
+          </div>
+
+          <div class="bg-white/80 rounded-xl p-3 border border-[#CBD5E1] overflow-x-auto">
+            <div class="text-[11px] font-bold text-[#0F172A] mb-1.5 flex items-center justify-between gap-2">
+              <div class="inline-flex p-0.5 rounded-lg bg-[#E2E8F0]">
+                <button id="simDotBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#0F172A] text-white cursor-pointer">Dot B&middot;B&#x1D40;</button>
+                <button id="simCosBtn" type="button" class="px-2 py-0.5 rounded-md text-[11px] font-semibold text-[#475569] cursor-pointer">Cosine %</button>
+              </div>
+              <span class="mono text-[#475569]" id="dimSLabel">1 &times; 1</span>
+            </div>
+            <div id="matrixSContainer"></div>
+            <div id="mathProofBar" class="mt-2 p-2 rounded-lg bg-[#F1F5F9] border border-[#CBD5E1] text-[11px] mono text-[#0F172A]">
+              Hover/tap any cell in <span class="font-bold text-[#0284C7]">S</span> to see its dot-product proof.
+            </div>
+          </div>
+
+          <div id="similarityInsight" class="p-2.5 rounded-xl bg-white/80 border border-[#CBD5E1] text-xs text-[#0F172A]"></div>
+          <div id="eigenInsight" class="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-[#0F172A]"></div>
+
+          <!-- Class Sync -->
+          <div class="p-3 rounded-xl bg-white/80 border border-[#CBD5E1] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-xs font-bold text-[#0F172A]">Class Sync (URL &amp; JSON)</span>
+              <div class="flex gap-1.5">
+                <button id="copyClassLinkBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#0284C7] text-white text-[11px] font-semibold cursor-pointer">Share Link</button>
+                <button id="copyPlayerCodeBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#0F766E] text-white text-[11px] font-semibold cursor-pointer">Copy JSON</button>
+              </div>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="importCodeInput" type="text" placeholder="Paste classmate JSON..." class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] bg-white text-xs mono" />
+              <button id="importCodeBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-semibold cursor-pointer">Import</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Scout Observation & Editable Lab Notes -->
+        <div id="dockPanel-scout" class="dock-panel hidden flex-1 flex flex-col space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-[#0F172A]">Scout&rsquo;s Observation &amp; EV</h2>
+            <span id="archetypeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-900">Rookie</span>
+          </div>
+          <div id="autoObservationBox" class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs sm:text-sm text-[#0F172A] leading-relaxed"></div>
+          <div id="zoneBreakdownList" class="space-y-1.5"></div>
+
+          <div class="pt-2 border-t border-[#CBD5E1] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-[#0F172A]">Editable Lab Notes (Saved in CSV)</span>
+              <div class="flex gap-1.5">
+                <button id="insertAutoSummaryBtn" type="button" class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-900 text-[11px] font-semibold cursor-pointer">+ Insert Summary</button>
+                <button id="clearNotesBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-pointer">Clear</button>
+              </div>
+            </div>
+            <textarea id="editableNotes" rows="4" class="w-full rounded-xl border border-[#CBD5E1] bg-white/90 p-2.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#0F766E]" placeholder="Record your MTH 101 observations here..."></textarea>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Sleek Minimalist Closing Quote -->
+    <footer class="rounded-2xl bg-[#0F172A] text-slate-300 px-5 py-4 text-center border border-white/10">
+      <p class="text-xs sm:text-sm italic text-white/90">
+        &ldquo;The real voyage of discovery consists not in seeking new landscapes, but in having new eyes.&rdquo; &mdash; Marcel Proust
+      </p>
+      <p class="text-[11px] text-emerald-300/90 mt-1 font-semibold">
+        Idea &amp; Creative Direction by PRINCE YADAV &bull; IISER Mohali (MTH 101)
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- Crisp Math Joke Popup Notification -->
+  <div id="jokePopup" class="fixed bottom-5 left-5 z-40 max-w-xs sm:max-w-sm px-4 py-3 rounded-2xl bg-[#3A4D43] text-[#F6F4EF] text-xs shadow-xl border border-white/15 opacity-0 pointer-events-none translate-y-3">
+    <div class="flex items-center justify-between gap-2 mb-1">
+      <span class="font-bold text-emerald-200 uppercase tracking-wider text-[10px]">Math Break</span>
+      <button id="closeJokeBtn" type="button" class="text-white/70 hover:text-white text-xs cursor-pointer">&times;</button>
+    </div>
+    <p id="jokeText" class="leading-snug font-medium"></p>
+  </div>
+
+  <!-- Non-blocking Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-xl bg-[#2C3639] text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none translate-y-2">
+    Saved!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONTINUOUS HORIZONTAL NON-REPEATING QUOTE MARQUEE
+    // =========================================================================
+    const QUOTES = [
+      { text: "Mathematics is the language with which God has written the universe.", author: "Galileo Galilei" },
+      { text: "Pure mathematics is, in its way, the poetry of logical ideas.", author: "Albert Einstein" },
+      { text: "The essence of mathematics is not to make simple things complicated, but to make complicated things simple.", author: "Stan Gudder" },
+      { text: "Science is a way of thinking much more than it is a body of knowledge.", author: "Carl Sagan" },
+      { text: "In mathematics, you don't understand things. You just get used to them.", author: "John von Neumann" },
+      { text: "Somewhere, something incredible is waiting to be known.", author: "Carl Sagan" },
+      { text: "Mathematics is not about numbers, equations, or algorithms: it is about understanding.", author: "William Paul Thurston" },
+      { text: "What we know is a drop, what we don't know is an ocean.", author: "Isaac Newton" },
+      { text: "Nothing in life is to be feared, it is only to be understood.", author: "Marie Curie" },
+      { text: "A mathematician, like a painter or a poet, is a maker of patterns.", author: "G. H. Hardy" },
+      { text: "The important thing is not to stop questioning. Curiosity has its own reason for existing.", author: "Albert Einstein" },
+      { text: "If I have seen further it is by standing on the shoulders of Giants.", author: "Isaac Newton" }
+    ];
+    let quoteDeck = [];
+    let lastQuoteIdx = -1;
+    let tickerX = 0;
+    let tickerPaused = false;
+
+    function refillQuoteDeck() {
+      quoteDeck = QUOTES.map((_, i) => i);
+      for (let i = quoteDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [quoteDeck[i], quoteDeck[j]] = [quoteDeck[j], quoteDeck[i]];
+      }
+      if (quoteDeck.length > 1 && quoteDeck[quoteDeck.length - 1] === lastQuoteIdx) {
+        [quoteDeck[0], quoteDeck[quoteDeck.length - 1]] = [quoteDeck[quoteDeck.length - 1], quoteDeck[0]];
+      }
+    }
+
+    function popFreshQuote() {
+      if (quoteDeck.length === 0) refillQuoteDeck();
+      const idx = quoteDeck.pop();
+      lastQuoteIdx = idx;
+      return QUOTES[idx];
+    }
+
+    function appendTickerQuote() {
+      const track = document.getElementById("tickerTrack");
+      const q = popFreshQuote();
+      const span = document.createElement("span");
+      span.className = "ticker-item";
+      span.innerHTML = `&ldquo;${q.text}&rdquo; <span class="text-emerald-200/85 font-normal ml-1.5">&mdash; ${q.author}</span> <span class="ml-10 text-emerald-200/40">&bull;</span>`;
+      track.appendChild(span);
+    }
+
+    function initTicker() {
+      const track = document.getElementById("tickerTrack");
+      track.innerHTML = "";
+      for (let i = 0; i < 4; i++) appendTickerQuote();
+      tickerX = 0;
+
+      const header = document.getElementById("tickerHeader");
+      header.addEventListener("mouseenter", () => { tickerPaused = true; });
+      header.addEventListener("mouseleave", () => { tickerPaused = false; });
+
+      function stepTicker() {
+        if (!tickerPaused) {
+          tickerX -= 0.75;
+          const first = track.firstElementChild;
+          if (first) {
+            const w = first.getBoundingClientRect().width;
+            if (w > 0 && -tickerX >= w) {
+              tickerX += w;
+              track.removeChild(first);
+              appendTickerQuote();
+            }
+          }
+          track.style.transform = `translate3d(${tickerX}px, 0, 0)`;
+        }
+        requestAnimationFrame(stepTicker);
+      }
+      requestAnimationFrame(stepTicker);
+    }
+
+    // =========================================================================
+    // 2. ENTRY & EXIT MATH GATES (3+4, 2^2, etc.)
+    // =========================================================================
+    let gateMode = "entry"; // "entry" | "exit"
+    let gateExpectedAnswer = 7;
+    let isUnlocked = false;
+    let exitIntentShown = false;
+
+    function generateMathPuzzle() {
+      const type = Math.floor(Math.random() * 4);
+      let q = "", ans = 0;
+      if (type === 0) {
+        const a = 2 + Math.floor(Math.random() * 8);
+        const b = 2 + Math.floor(Math.random() * 8);
+        q = `${a} + ${b} = ?`; ans = a + b;
+      } else if (type === 1) {
+        const base = 2 + Math.floor(Math.random() * 4);
+        const exp = 2 + Math.floor(Math.random() * 2);
+        const sup = exp === 2 ? "²" : "³";
+        q = `${base}${sup} = ?`; ans = Math.pow(base, exp);
+      } else if (type === 2) {
+        const a = 2 + Math.floor(Math.random() * 7);
+        const b = 2 + Math.floor(Math.random() * 6);
+        q = `${a} × ${b} = ?`; ans = a * b;
+      } else {
+        const r = 3 + Math.floor(Math.random() * 7);
+        q = `√${r * r} = ?`; ans = r;
+      }
+      gateExpectedAnswer = ans;
+      document.getElementById("gateQuestion").textContent = q;
+      document.getElementById("gateAnswerInput").value = "";
+      document.getElementById("gateError").classList.add("hidden");
+    }
+
+    function openMathGate(mode) {
+      gateMode = mode;
+      generateMathPuzzle();
+      const modal = document.getElementById("mathGateModal");
+      const badge = document.getElementById("gateBadge");
+      const title = document.getElementById("gateTitle");
+      const sub = document.getElementById("gateSubtitle");
+      const btn = document.getElementById("gateSubmitBtn");
+      const cancelBtn = document.getElementById("gateCancelExitBtn");
+
+      const quickBtn = document.getElementById("instructorQuickEnterBtn");
+      if (mode === "entry") {
+        badge.textContent = "Entry Math Check";
+        title.textContent = "Welcome to HoopMatrix 3D Lab";
+        sub.textContent = "It will only take a few seconds — solve this quick problem before you enter!";
+        btn.textContent = "Unlock & Enter";
+        cancelBtn.classList.add("hidden");
+        quickBtn.classList.remove("hidden");
+      } else {
+        badge.textContent = "Exit Math Check";
+        title.textContent = "Heading Out Already?";
+        sub.textContent = "It will only take a few seconds — solve this quick problem before you leave!";
+        btn.textContent = "Verify & Finish";
+        cancelBtn.classList.remove("hidden");
+        quickBtn.classList.add("hidden");
+      }
+      modal.classList.remove("hidden");
+      setTimeout(() => document.getElementById("gateAnswerInput").focus(), 60);
+    }
+
+    // =========================================================================
+    // 3. REALISTIC BASKETBALL AUDIO (SWISH + RIM CLANK)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    let anchorEnabled = true;
+    let broadcastVolume = 0.85;
+    let anchorSpeechRate = 1.10;
+    let selectedVoiceURI = "";
+    let crowdAmbienceGain = null;
+    let crowdAmbienceFilter = null;
+    let currentStreak = 0;
+    let musicEnabled = true;
+    let musicTrack = "lofi";
+    let musicTimer = null;
+
+    const MUSIC_TRACKS = {
+      lofi: {
+        interval: 3800,
+        wave: "sine",
+        arpDelay: 0.05,
+        chords: [
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 329.63],
+          [196.00, 246.94, 293.66, 329.63]
+        ]
+      },
+      zen: {
+        interval: 4200,
+        wave: "sine",
+        arpDelay: 0.18,
+        chords: [
+          [293.66, 329.63, 440.00, 587.33],
+          [261.63, 329.63, 392.00, 523.25],
+          [220.00, 293.66, 329.63, 440.00]
+        ]
+      },
+      jazz: {
+        interval: 3400,
+        wave: "triangle",
+        arpDelay: 0.04,
+        chords: [
+          [293.66, 349.23, 440.00, 523.25],
+          [196.00, 246.94, 329.63, 349.23],
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 277.18, 329.63, 392.00]
+        ]
+      },
+      pulse: {
+        interval: 2600,
+        wave: "sine",
+        arpDelay: 0.22,
+        chords: [
+          [261.63, 392.00, 493.88, 523.25],
+          [220.00, 329.63, 440.00, 493.88],
+          [196.00, 293.66, 392.00, 440.00]
+        ]
+      }
+    };
+
+    function startSoftAmbientMusic() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+      let step = 0;
+
+      function playWarmChord() {
+        if (!musicEnabled || !soundEnabled) return;
+        const c = ensureAudio();
+        if (!c) return;
+        const cfg = MUSIC_TRACKS[musicTrack] || MUSIC_TRACKS.lofi;
+        const now = c.currentTime;
+        const notes = cfg.chords[step % cfg.chords.length];
+        step++;
+
+        notes.forEach((freq, idx) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          const lp = c.createBiquadFilter();
+          osc.type = cfg.wave;
+          osc.frequency.setValueAtTime(freq, now + idx * cfg.arpDelay);
+
+          lp.type = "lowpass";
+          lp.frequency.value = 820;
+
+          const vol = 0.024 * broadcastVolume;
+          gain.gain.setValueAtTime(0.0001, now + idx * cfg.arpDelay);
+          gain.gain.linearRampToValueAtTime(vol, now + idx * cfg.arpDelay + 0.3);
+          gain.gain.exponentialRampToValueAtTime(0.0004, now + (cfg.interval / 1000) - 0.1);
+
+          osc.connect(lp);
+          lp.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now + idx * cfg.arpDelay);
+          osc.stop(now + (cfg.interval / 1000));
+        });
+      }
+
+      playWarmChord();
+      const activeCfg = MUSIC_TRACKS[musicTrack] || MUSIC_TRACKS.lofi;
+      musicTimer = setInterval(playWarmChord, activeCfg.interval);
+    }
+
+    function startCrowdAmbience() {
+      // Background noise removed per user preference; only soft music plays in the background
+    }
+
+    function playCrowdCheer() {}
+    function playCrowdGroan() {}
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const sel = document.getElementById("voiceSelect");
+      const voices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith("en"));
+      if (voices.length === 0) return;
+      if (!selectedVoiceURI) {
+        const preferred = voices.find(v => /natural|google|samantha|daniel/i.test(v.name));
+        if (preferred) selectedVoiceURI = preferred.voiceURI;
+      }
+      sel.innerHTML = `<option value="">Default Anchor</option>` +
+        voices.map(v => `<option value="${v.voiceURI}">${v.name.slice(0, 22)}</option>`).join("");
+      if (selectedVoiceURI) sel.value = selectedVoiceURI;
+    }
+
+    function playBroadcastStinger() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [440, 554.37, 659.25].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + i * 0.055);
+        g.gain.setValueAtTime(0.05 * broadcastVolume, now + i * 0.055);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + i * 0.055 + 0.25);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + i * 0.055);
+        osc.stop(now + i * 0.055 + 0.26);
+      });
+    }
+
+    function speakBroadcast(text, interrupt = true) {
+      if (!anchorEnabled || !soundEnabled || broadcastVolume <= 0.02) return;
+      if (!("speechSynthesis" in window)) return;
+      try {
+        if (interrupt) window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = anchorSpeechRate;
+        utter.volume = broadcastVolume;
+        utter.pitch = 1.04;
+        if (selectedVoiceURI) {
+          const v = window.speechSynthesis.getVoices().find(x => x.voiceURI === selectedVoiceURI);
+          if (v) utter.voice = v;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function playSwishSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Crisp, silky nylon net swish (smooth shaped burst, zero harsh tap)
+      const bufSize = Math.floor(ctx.sampleRate * 0.34);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        const attack = Math.min(1, i / (ctx.sampleRate * 0.045));
+        const decay = Math.exp(-i / (ctx.sampleRate * 0.11));
+        data[i] = (Math.random() * 2 - 1) * attack * decay;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 1200;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(4200, now);
+      lp.frequency.exponentialRampToValueAtTime(1600, now + 0.32);
+
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.32 * broadcastVolume, now);
+      nGain.gain.exponentialRampToValueAtTime(0.005, now + 0.33);
+
+      noise.connect(hp);
+      hp.connect(lp);
+      lp.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+
+      // Warm, rewarding ascending arena chime when ball drops through the ring
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+        g.gain.setValueAtTime(0.0001, now + idx * 0.05);
+        g.gain.linearRampToValueAtTime(0.08 * broadcastVolume, now + idx * 0.05 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + idx * 0.05 + 0.42);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + idx * 0.05);
+        osc.stop(now + idx * 0.05 + 0.44);
+      });
+    }
+
+    function playMissSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [295, 468].forEach(freq => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.16);
+        g.gain.setValueAtTime(0.15 * broadcastVolume, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      });
+      const thud = ctx.createOscillator();
+      const tGain = ctx.createGain();
+      thud.type = "sine";
+      thud.frequency.setValueAtTime(110, now + 0.22);
+      thud.frequency.exponentialRampToValueAtTime(48, now + 0.34);
+      tGain.gain.setValueAtTime(0.16 * broadcastVolume, now + 0.22);
+      tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      thud.connect(tGain);
+      tGain.connect(ctx.destination);
+      thud.start(now + 0.22);
+      thud.stop(now + 0.36);
+
+      playCrowdGroan();
+    }
+
+    function playClickSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(440, now);
+      g.gain.setValueAtTime(0.035, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    }
+
+    // =========================================================================
+    // 4. NBA COMMENTARY & MATH JOKES
+    // =========================================================================
+    const COMMENTARY_MADE_3 = [
+      "BANG! From way downtown — pure silk through the nylon!",
+      "Splash! Nothing but net from beyond the arc!",
+      "He rises, fires... GOOD! The IISER Mohali crowd goes wild!",
+      "Deep range, zero hesitation — count it for three!"
+    ];
+    const COMMENTARY_MADE_2 = [
+      "Buckets! Smooth touch in the paint — two points on the board!",
+      "Textbook form! Drops it right through the cylinder!",
+      "Clinical finish! That's high-percentage linear algebra right there!",
+      "Swish! Effortless release and a clean two!"
+    ];
+    const COMMENTARY_MISS = [
+      "Oh, in and out off the back iron! Tough break!",
+      "Clanks off the front rim — just a hair short!",
+      "Rattles around the cylinder and pops out! Shake it off!",
+      "Off the heel of the rim! Reset the matrix and fire again!"
+    ];
+
+    function setCommentary(zoneId, made) {
+      const player = getActivePlayer();
+      const z = ZONES[zoneId];
+      if (made === 1) currentStreak++;
+      else currentStreak = 0;
+
+      let line = "";
+      if (player.shots.length >= MAX_ATTEMPTS) {
+        line = made === 1
+          ? `AT THE BUZZER! ${player.name} drains shot 25 from ${z.name}! What a finish!`
+          : `Final shot of the session rims out for ${player.name}. Let's check the matrix!`;
+      } else if (made === 1 && currentStreak >= 3) {
+        playBroadcastStinger();
+        line = `${currentStreak} IN A ROW! ${player.name} is on fire from ${z.name}!`;
+      } else if (made === 1 && currentStreak === 2) {
+        line = `Back-to-back buckets for ${player.name}! The crowd is rising!`;
+      } else {
+        const pool = made === 1 ? (z.pts === 3 ? COMMENTARY_MADE_3 : COMMENTARY_MADE_2) : COMMENTARY_MISS;
+        line = pool[Math.floor(Math.random() * pool.length)];
+      }
+      document.getElementById("nbaCommentaryText").textContent = `[${z.code} • ${z.name}] ${line}`;
+      speakBroadcast(line, true);
+    }
+
+    const MATH_JOKES = [
+      "Parallel lines have so much in common... it's a shame they'll never meet.",
+      "Why was 6 afraid of 7? Because 7 8 9!",
+      "Without geometry, life is pointless.",
+      "Dear Algebra, please stop asking us to find your X. She's not coming back.",
+      "I'll do algebra and trig, but graphing is where I draw the line.",
+      "There are 3 kinds of people: those who can count and those who can't.",
+      "Why do plants hate math? Because it gives them square roots!",
+      "What did the zero say to the eight? Nice belt!"
+    ];
+
+    function showRandomJoke() {
+      const popup = document.getElementById("jokePopup");
+      const j = MATH_JOKES[Math.floor(Math.random() * MATH_JOKES.length)];
+      document.getElementById("jokeText").textContent = j;
+      popup.classList.remove("opacity-0", "pointer-events-none", "translate-y-3");
+      clearTimeout(popup._timer);
+      popup._timer = setTimeout(() => {
+        popup.classList.add("opacity-0", "pointer-events-none", "translate-y-3");
+      }, 6500);
+    }
+
+    // =========================================================================
+    // 5. COURT ZONES, STATE & 5-DECIMAL SHOT TIMER
+    // =========================================================================
+    // 3D court coordinates: Hoop at (0, 3.05, -7.2), Floor at y=0
+    const ZONES = [
+      { id: 0, code: "Z1", name: "Left Corner 3", short: "L-Corner 3", pts: 3, baseProb: 0.42, sweetWidth: 20, x3: -6.4, z3: -5.8 },
+      { id: 1, code: "Z2", name: "Right Wing 3",  short: "R-Wing 3",  pts: 3, baseProb: 0.44, sweetWidth: 22, x3: 5.5,  z3: -1.8 },
+      { id: 2, code: "Z3", name: "Top of Key 3",  short: "Top Key 3", pts: 3, baseProb: 0.46, sweetWidth: 24, x3: 0.0,  z3: 1.4  },
+      { id: 3, code: "Z4", name: "Free Throw",    short: "Free Throw",pts: 2, baseProb: 0.68, sweetWidth: 32, x3: 0.0,  z3: -2.4 },
+      { id: 4, code: "Z5", name: "Under Basket",  short: "Paint / Layup", pts: 2, baseProb: 0.82, sweetWidth: 42, x3: 0.0, z3: -5.5 }
+    ];
+    const MAX_ATTEMPTS = 25;
+    const MAX_PER_ZONE = 5;
+
+    let gameMode = "single";
+    let simMatrixMode = "dot"; // "dot" | "cosine"
+    let level2Enabled = false;
+    let windShift = 0; // -20 .. +20 (% shift of sweet-spot)
+    let heatmapEnabled = true;
+    let players = [{ id: "p1", name: "Player 1", shots: [] }]; // shot: { zoneId, made, timeSec }
+    let activePlayerId = "p1";
+    let selectedZoneId = 0;
+
+    let meterPos = 50;
+    let meterDir = 1;
+    let isShooting = false;
+    let shotClockStart = performance.now();
+
+    function getActivePlayer() {
+      return players.find(p => p.id === activePlayerId) || players[0];
+    }
+
+    function getZoneCount(player, zoneId) {
+      return player.shots.filter(s => s.zoneId === zoneId).length;
+    }
+
+    function findNextOpenZone(player, preferredStart) {
+      for (let offset = 1; offset <= ZONES.length; offset++) {
+        const candidate = (preferredStart + offset) % ZONES.length;
+        if (getZoneCount(player, candidate) < MAX_PER_ZONE) return candidate;
+      }
+      return preferredStart;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0", "translate-y-2");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => {
+        t.classList.add("opacity-0", "translate-y-2");
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 6. THREE.JS 3D BASKETBALL COURT, CAMERA ANGLES, TEXTURES & TRAJECTORY
+    // =========================================================================
+    let scene, camera, renderer, courtMesh, apronMesh, hemiLight, spotMain, eigenArrow, heatmapMesh, shooterMesh, defenderMesh, ballMesh, netMesh;
+    let zoneMeshes = [];
+    let ballAnim3D = null;
+    let currentCamMode = "cinematic";
+    let cinematicHoldUntil = 0;
+    let netShake = 0;
+
+    function createFloorTexture(style) {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const g = c.getContext("2d");
+
+      if (style === "maple" || style === "oak") {
+        g.fillStyle = style === "maple" ? "#E4CFA9" : "#EFE6D5";
+        g.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 24) {
+          g.fillStyle = (y / 24) % 2 === 0 ? "rgba(165,120,70,0.12)" : "rgba(255,255,255,0.16)";
+          g.fillRect(0, y, 512, 24);
+          g.strokeStyle = "rgba(120, 85, 45, 0.2)";
+          g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
+        }
+      } else if (style === "sage" || style === "sunset") {
+        g.fillStyle = style === "sage" ? "#D8E4DC" : "#F3D9CC";
+        g.fillRect(0, 0, 512, 512);
+        for (let x = 0; x < 512; x += 64) {
+          for (let y = 0; y < 512; y += 64) {
+            g.fillStyle = ((x + y) / 64) % 2 === 0 ? "rgba(44,54,57,0.08)" : "rgba(255,255,255,0.28)";
+            g.fillRect(x, y, 64, 64);
+          }
+        }
+      } else if (style === "cyber") {
+        g.fillStyle = "#1B2428";
+        g.fillRect(0, 0, 512, 512);
+        g.strokeStyle = "rgba(95, 205, 165, 0.35)";
+        g.lineWidth = 2;
+        for (let i = 0; i <= 512; i += 64) {
+          g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+          g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+        }
+      } else {
+        g.fillStyle = "#253035";
+        g.fillRect(0, 0, 512, 512);
+        for (let x = 0; x < 512; x += 64) {
+          for (let y = 0; y < 512; y += 64) {
+            g.fillStyle = ((x + y) / 64) % 2 === 0 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.14)";
+            g.fillRect(x, y, 64, 64);
+          }
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 4);
+      return tex;
+    }
+
+    function createBallTexture(style) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 128;
+      const g = c.getContext("2d");
+      const palette = {
+        classic: { bg: "#D17A52", seam: "#2C2018" },
+        sage:    { bg: "#5F7D6A", seam: "#F6F4EF" },
+        gold:    { bg: "#D4A44A", seam: "#2C2018" },
+        neon:    { bg: "#223036", seam: "#4ADE80" },
+        ocean:   { bg: "#3B7A9E", seam: "#E0F2FE" },
+        crimson: { bg: "#B94A48", seam: "#F6F4EF" }
+      }[style] || { bg: "#D17A52", seam: "#2C2018" };
+
+      g.fillStyle = palette.bg;
+      g.fillRect(0, 0, 256, 128);
+      // Subtle pebbled leather dots
+      g.fillStyle = "rgba(0,0,0,0.08)";
+      for (let x = 4; x < 256; x += 8) {
+        for (let y = 4; y < 128; y += 8) {
+          g.fillRect(x, y, 2, 2);
+        }
+      }
+      g.strokeStyle = palette.seam;
+      g.lineWidth = 4;
+      g.beginPath(); g.moveTo(0, 64); g.lineTo(256, 64); g.stroke();
+      g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 128); g.stroke();
+      g.beginPath(); g.arc(64, 64, 48, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(192, 64, 48, 0, Math.PI * 2); g.stroke();
+      return new THREE.CanvasTexture(c);
+    }
+
+    function initThreeCourt() {
+      const container = document.getElementById("threeContainer");
+      const w = container.clientWidth || 560;
+      const h = container.clientHeight || 420;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xDCD5C5);
+      scene.fog = new THREE.Fog(0xDCD5C5, 18, 42);
+
+      camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 100);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      container.innerHTML = "";
+      container.appendChild(renderer.domElement);
+
+      // Hyperrealistic Arena Lighting (paired with Ambience Presets)
+      hemiLight = new THREE.HemisphereLight(0xfffaf0, 0x7c7466, 0.68);
+      scene.add(hemiLight);
+      spotMain = new THREE.DirectionalLight(0xfff6e5, 0.95);
+      spotMain.position.set(7, 15, 6);
+      spotMain.castShadow = true;
+      spotMain.shadow.mapSize.width = 1024;
+      spotMain.shadow.mapSize.height = 1024;
+      scene.add(spotMain);
+
+      const rimLight = new THREE.PointLight(0xffdcb8, 0.55, 25);
+      rimLight.position.set(0, 7, -6);
+      scene.add(rimLight);
+
+      // Court Apron Surround
+      apronMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(28, 28),
+        new THREE.MeshStandardMaterial({ color: 0x3D4C45, roughness: 0.85 })
+      );
+      apronMesh.rotation.x = -Math.PI / 2;
+      apronMesh.position.y = -0.01;
+      apronMesh.receiveShadow = true;
+      scene.add(apronMesh);
+
+      // Futuristic glowing perimeter court trim
+      const trimPts = [[-7.65, -8.15], [7.65, -8.15], [7.65, 6.15], [-7.65, 6.15], [-7.65, -8.15]].map(p => new THREE.Vector3(p[0], 0.02, p[1]));
+      const trimLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(trimPts),
+        new THREE.LineBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.75 })
+      );
+      scene.add(trimLine);
+
+      // Glowing 3D Eigenvector Arrow (points from hoop toward Principal Shooting Style u1)
+      eigenArrow = new THREE.ArrowHelper(
+        new THREE.Vector3(0, 0, 1),
+        new THREE.Vector3(0, 0.08, -7.0),
+        4.0,
+        0xD4A44A,
+        0.75,
+        0.42
+      );
+      eigenArrow.visible = false;
+      scene.add(eigenArrow);
+
+      // Glossy Hardwood / Tile Court Floor
+      const floorGeo = new THREE.PlaneGeometry(16, 16);
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: createFloorTexture("maple"),
+        roughness: 0.34,
+        metalness: 0.08
+      });
+      courtMesh = new THREE.Mesh(floorGeo, floorMat);
+      courtMesh.rotation.x = -Math.PI / 2;
+      courtMesh.receiveShadow = true;
+      scene.add(courtMesh);
+
+      // 3D Stadium Bleacher Tiers around the perimeter
+      const bleacherMat = new THREE.MeshStandardMaterial({ color: 0x2C3639, roughness: 0.75 });
+      for (let tier = 0; tier < 3; tier++) {
+        const backTier = new THREE.Mesh(new THREE.BoxGeometry(20, 0.6, 1.1), bleacherMat);
+        backTier.position.set(0, 0.3 + tier * 0.6, -10.2 - tier * 1.05);
+        scene.add(backTier);
+
+        const leftTier = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.6, 18), bleacherMat);
+        leftTier.position.set(-10.0 - tier * 1.05, 0.3 + tier * 0.6, -1);
+        scene.add(leftTier);
+
+        const rightTier = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.6, 18), bleacherMat);
+        rightTier.position.set(10.0 + tier * 1.05, 0.3 + tier * 0.6, -1);
+        scene.add(rightTier);
+      }
+
+      // Padded Stanchion Base behind Hoop
+      const padBase = new THREE.Mesh(
+        new THREE.BoxGeometry(0.9, 1.3, 0.9),
+        new THREE.MeshStandardMaterial({ color: 0x5F7D6A, roughness: 0.6 })
+      );
+      padBase.position.set(0, 0.65, -8.15);
+      padBase.castShadow = true;
+      scene.add(padBase);
+
+      // Court Markings (Lines)
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x6F6556 });
+      const addLine = (pts) => {
+        const geo = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(p[0], 0.015, p[1])));
+        scene.add(new THREE.Line(geo, lineMat));
+      };
+      // Boundary
+      addLine([[-7.5, -8], [7.5, -8], [7.5, 6], [-7.5, 6], [-7.5, -8]]);
+      // Key / Paint
+      addLine([[-2.4, -8], [-2.4, -2.4], [2.4, -2.4], [2.4, -8]]);
+      // 3-Point Arc
+      const arcPts = [[-6.6, -8], [-6.6, -5.2]];
+      for (let a = Math.PI; a >= 0; a -= Math.PI / 28) {
+        arcPts.push([Math.cos(a) * 6.6, -5.2 + Math.sin(a) * 6.6]);
+      }
+      arcPts.push([6.6, -8]);
+      addLine(arcPts);
+
+      // Hoop Pole, Backboard, Rim, Net (at z = -7.2)
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.14, 3.4, 12),
+        new THREE.MeshStandardMaterial({ color: 0x2C3639 })
+      );
+      pole.position.set(0, 1.7, -8.0);
+      scene.add(pole);
+
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(1.85, 1.15, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.72 })
+      );
+      board.position.set(0, 3.35, -7.6);
+      scene.add(board);
+
+      const boardFrame = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.85, 1.15, 0.08)),
+        new THREE.LineBasicMaterial({ color: 0x2C3639 })
+      );
+      boardFrame.position.copy(board.position);
+      scene.add(boardFrame);
+
+      // Shooter's square on glass backboard
+      const shooterSq = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.62, 0.46, 0.09)),
+        new THREE.LineBasicMaterial({ color: 0xD17A52 })
+      );
+      shooterSq.position.set(0, 3.24, -7.6);
+      scene.add(shooterSq);
+
+      // Back Wall behind the basketball net with centered IISER Mohali Logo
+      const backWall = new THREE.Mesh(
+        new THREE.BoxGeometry(16, 6.2, 0.3),
+        new THREE.MeshStandardMaterial({ color: 0x3A4D43, roughness: 0.85 })
+      );
+      backWall.position.set(0, 3.1, -9.65);
+      backWall.receiveShadow = true;
+      scene.add(backWall);
+
+      const logoCanvas = document.createElement("canvas");
+      logoCanvas.width = 512; logoCanvas.height = 512;
+      const lg = logoCanvas.getContext("2d");
+      lg.fillStyle = "#3A4D43";
+      lg.fillRect(0, 0, 512, 512);
+      // Outer emblem rings
+      lg.beginPath(); lg.arc(256, 256, 215, 0, Math.PI * 2);
+      lg.fillStyle = "#F6F4EF"; lg.fill();
+      lg.lineWidth = 14; lg.strokeStyle = "#D4A44A"; lg.stroke();
+      lg.beginPath(); lg.arc(256, 256, 185, 0, Math.PI * 2);
+      lg.lineWidth = 4; lg.strokeStyle = "#5F7D6A"; lg.stroke();
+      // Science/Math orbital motif
+      lg.strokeStyle = "#5F7D6A"; lg.lineWidth = 7;
+      for (let ang = 0; ang < 3; ang++) {
+        lg.save();
+        lg.translate(256, 232);
+        lg.rotate((ang * Math.PI) / 3);
+        lg.beginPath();
+        lg.ellipse(0, 0, 92, 34, 0, 0, Math.PI * 2);
+        lg.stroke();
+        lg.restore();
+      }
+      lg.beginPath(); lg.arc(256, 232, 16, 0, Math.PI * 2);
+      lg.fillStyle = "#D17A52"; lg.fill();
+      // Text
+      lg.fillStyle = "#2C3639";
+      lg.font = "bold 40px Inter, sans-serif";
+      lg.textAlign = "center";
+      lg.fillText("IISER MOHALI", 256, 368);
+      lg.fillStyle = "#5F7D6A";
+      lg.font = "bold 24px JetBrains Mono, monospace";
+      lg.fillText("MTH 101 • SCIENCE & MATH", 256, 404);
+
+      const logoTex = new THREE.CanvasTexture(logoCanvas);
+      const logoPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.35, 2.35),
+        new THREE.MeshBasicMaterial({ map: logoTex })
+      );
+      logoPanel.position.set(0, 4.75, -9.49);
+      scene.add(logoPanel);
+
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.32, 0.035, 12, 28),
+        new THREE.MeshStandardMaterial({ color: 0xD17A52, roughness: 0.4 })
+      );
+      rim.rotation.x = Math.PI / 2;
+      rim.position.set(0, 3.05, -7.2);
+      scene.add(rim);
+
+      netMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.30, 0.18, 0.5, 14, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.75 })
+      );
+      netMesh.position.set(0, 2.78, -7.2);
+      scene.add(netMesh);
+
+      // 5 Clickable 3D Zone Markers
+      zoneMeshes = [];
+      ZONES.forEach(z => {
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(0.35, 0.55, 24),
+          new THREE.MeshBasicMaterial({ color: 0x5F7D6A, side: THREE.DoubleSide })
+        );
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(z.x3, 0.025, z.z3);
+        ring.userData = { zoneId: z.id };
+        scene.add(ring);
+        zoneMeshes.push(ring);
+      });
+
+      // Live 2D-to-3D Court Heatmap Plane
+      heatmapMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(16, 16),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.78, depthWrite: false })
+      );
+      heatmapMesh.rotation.x = -Math.PI / 2;
+      heatmapMesh.position.y = 0.018;
+      scene.add(heatmapMesh);
+
+      function makeJerseyTexture(bgHex, numStr) {
+        const jc = document.createElement("canvas");
+        jc.width = 128; jc.height = 128;
+        const jg = jc.getContext("2d");
+        jg.fillStyle = bgHex;
+        jg.fillRect(0, 0, 128, 128);
+        jg.fillStyle = "rgba(255,255,255,0.92)";
+        jg.font = "bold 54px Inter, sans-serif";
+        jg.textAlign = "center";
+        jg.textBaseline = "middle";
+        jg.fillText(numStr, 64, 68);
+        return new THREE.CanvasTexture(jc);
+      }
+
+      function createBasketballPlayer({ jerseyHex, jerseyNum, shortsColor, skinColor, bandColor }) {
+        const root = new THREE.Group();
+        const jerseyMat = new THREE.MeshStandardMaterial({ map: makeJerseyTexture(jerseyHex, jerseyNum), roughness: 0.45 });
+        const shortsMat = new THREE.MeshStandardMaterial({ color: shortsColor, roughness: 0.55 });
+        const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.55 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0x221E1C, roughness: 0.8 });
+        const shoeMat = new THREE.MeshStandardMaterial({ color: 0xF6F4EF, roughness: 0.35 });
+        const bandMat = new THREE.MeshStandardMaterial({ color: bandColor, roughness: 0.5 });
+
+        // Tapered athletic torso + neck + head + headband
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.21, 0.62, 16), jerseyMat);
+        torso.scale.set(1.12, 1, 0.68);
+        torso.position.y = 1.24;
+        torso.castShadow = true;
+
+        const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.28, 16), shortsMat);
+        shorts.scale.set(1.08, 1, 0.72);
+        shorts.position.y = 0.82;
+
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.12, 12), skinMat);
+        neck.position.y = 1.59;
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 18, 18), skinMat);
+        head.position.y = 1.76;
+        head.castShadow = true;
+
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.172, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+        hair.position.y = 1.77;
+
+        const headband = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.022, 8, 24), bandMat);
+        headband.rotation.x = Math.PI / 2;
+        headband.position.y = 1.81;
+
+        // Jointed Legs (Thigh -> Knee -> Calf -> Sneaker)
+        function makeLeg(xOff, zOff) {
+          const legPivot = new THREE.Group();
+          legPivot.position.set(xOff, 0.76, zOff);
+          const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.078, 0.38, 12), shortsMat);
+          thigh.position.y = -0.18;
+          const knee = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), skinMat);
+          knee.position.y = -0.37;
+          const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.36, 12), skinMat);
+          calf.position.y = -0.55;
+          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.25), shoeMat);
+          shoe.position.set(0, -0.72, 0.045);
+          legPivot.add(thigh, knee, calf, shoe);
+          return legPivot;
+        }
+        const legL = makeLeg(-0.12, 0.04);
+        const legR = makeLeg(0.12, -0.04);
+
+        // Jointed Arms (Shoulder -> UpperArm -> Elbow -> Forearm -> Hand)
+        function makeArm(xOff) {
+          const shoulder = new THREE.Group();
+          shoulder.position.set(xOff, 1.48, 0);
+          const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), skinMat);
+          const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.30, 12), skinMat);
+          upperArm.position.y = -0.15;
+          const elbow = new THREE.Group();
+          elbow.position.y = -0.30;
+          const elbowCap = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), skinMat);
+          const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.040, 0.28, 12), skinMat);
+          forearm.position.y = -0.14;
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), skinMat);
+          hand.position.y = -0.30;
+          elbow.add(elbowCap, forearm, hand);
+          shoulder.add(deltoid, upperArm, elbow);
+          return { shoulder, elbow };
+        }
+        const armL = makeArm(-0.30);
+        const armR = makeArm(0.30);
+
+        root.add(torso, shorts, neck, head, hair, headband, legL, legR, armL.shoulder, armR.shoulder);
+        root.userData = { legL, legR, armL, armR };
+        return root;
+      }
+
+      // Proportioned 3D Shooter (#23, IISER Sage & Gold)
+      shooterMesh = createBasketballPlayer({
+        jerseyHex: "#5F7D6A",
+        jerseyNum: "23",
+        shortsColor: 0x2C3639,
+        skinColor: 0xC6865C,
+        bandColor: 0xD4A44A
+      });
+      scene.add(shooterMesh);
+
+      // Proportioned 3D Level 2 Defender (#10, Slate & Terracotta)
+      defenderMesh = createBasketballPlayer({
+        jerseyHex: "#2C3639",
+        jerseyNum: "10",
+        shortsColor: 0x1F2729,
+        skinColor: 0x8D5534,
+        bandColor: 0xD17A52
+      });
+      defenderMesh.position.set(0, 0, -4.1);
+      defenderMesh.visible = false;
+      scene.add(defenderMesh);
+
+      // 3D Basketball
+      ballMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 24, 24),
+        new THREE.MeshStandardMaterial({ map: createBallTexture("classic"), roughness: 0.55 })
+      );
+      ballMesh.castShadow = true;
+      scene.add(ballMesh);
+
+      update3DZoneHighlights();
+      updateCameraPosition();
+
+      // Raycaster for clicking 3D zone rings
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+      renderer.domElement.addEventListener("click", (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(zoneMeshes);
+        if (hits.length > 0) {
+          const zId = hits[0].object.userData.zoneId;
+          const player = getActivePlayer();
+          if (getZoneCount(player, zId) >= MAX_PER_ZONE && player.shots.length < MAX_ATTEMPTS) {
+            showToast(`${ZONES[zId].code} already has 5/5 shots! Pick an open zone.`);
+            return;
+          }
+          selectedZoneId = zId;
+          playClickSound();
+          updateSweetSpotUI();
+          renderZoneButtons();
+          update3DZoneHighlights();
+          updateCameraPosition();
+        } else {
+          shootOnce();
+        }
+      });
+    }
+
+    function update3DZoneHighlights() {
+      const player = getActivePlayer();
+      zoneMeshes.forEach((m, i) => {
+        const full = getZoneCount(player, i) >= MAX_PER_ZONE;
+        if (i === selectedZoneId) {
+          m.material.color.setHex(0xD17A52);
+          m.scale.set(1.22, 1.22, 1.22);
+        } else if (full) {
+          m.material.color.setHex(0xB8C2BC);
+          m.scale.set(0.88, 0.88, 0.88);
+        } else {
+          m.material.color.setHex(0x5F7D6A);
+          m.scale.set(1, 1, 1);
+        }
+      });
+    }
+
+    function updateCameraPosition() {
+      if (!camera) return;
+      const z = ZONES[selectedZoneId];
+      if (currentCamMode === "broadcast" || currentCamMode === "cinematic") {
+        camera.fov = 48;
+        camera.updateProjectionMatrix();
+        camera.position.set(7.2, 6.2, 5.2);
+        camera.lookAt(0, 1.4, -4.5);
+      } else if (currentCamMode === "pov") {
+        const dx = z.x3;
+        const dz = z.z3 + 7.2;
+        const len = Math.hypot(dx, dz) || 1;
+        camera.position.set(z.x3 + (dx / len) * 2.5, 2.35, z.z3 + (dz / len) * 2.5);
+        camera.lookAt(0, 2.7, -7.2);
+      } else if (currentCamMode === "top") {
+        camera.position.set(0, 14.5, 0.5);
+        camera.lookAt(0, 0, -2.5);
+      } else if (currentCamMode === "rim") {
+        camera.position.set(-2.6, 4.1, -9.2);
+        camera.lookAt(z.x3 * 0.5, 1.3, z.z3 * 0.6);
+      }
+    }
+
+    function resizeThreeCourt() {
+      if (!renderer || !camera) return;
+      const container = document.getElementById("threeContainer");
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    // =========================================================================
+    // 7. ANIMATION LOOP (3D BALL TRAJECTORY + 5-DECIMAL LIVE SHOT TIMER)
+    // =========================================================================
+    function updateCourtHeatmap() {
+      if (!heatmapMesh) return;
+      heatmapMesh.visible = heatmapEnabled;
+      if (!heatmapEnabled) return;
+
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const g = c.getContext("2d");
+      g.clearRect(0, 0, 256, 256);
+
+      const st = computePlayerStats(getActivePlayer());
+      ZONES.forEach((z, i) => {
+        const att = st.zoneAtt[i];
+        if (att === 0) return;
+        const pct = st.zoneMade[i] / att;
+        // Map x3 (-8..8) -> 0..256, z3 (-8..8) -> 0..256
+        const px = ((z.x3 + 8) / 16) * 256;
+        const py = ((z.z3 + 8) / 16) * 256;
+        const grad = g.createRadialGradient(px, py, 4, px, py, 44);
+        let col = pct >= 0.55 ? "95, 165, 115" : pct >= 0.35 ? "212, 164, 74" : "209, 100, 82";
+        grad.addColorStop(0, `rgba(${col}, 0.72)`);
+        grad.addColorStop(1, `rgba(${col}, 0)`);
+        g.fillStyle = grad;
+        g.beginPath();
+        g.arc(px, py, 44, 0, Math.PI * 2);
+        g.fill();
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      if (heatmapMesh.material.map) heatmapMesh.material.map.dispose();
+      heatmapMesh.material.map = tex;
+      heatmapMesh.material.needsUpdate = true;
+    }
+
+    function mainLoop(now) {
+      // Animate Articulated Level 2 Moving Defender
+      if (defenderMesh) {
+        defenderMesh.visible = level2Enabled;
+        if (level2Enabled) {
+          defenderMesh.position.x = Math.sin(now * 0.0022) * 2.8;
+          const { legL, legR, armL, armR } = defenderMesh.userData;
+          if (legL && legR) {
+            legL.rotation.x = Math.sin(now * 0.01) * 0.28;
+            legR.rotation.x = -Math.sin(now * 0.01) * 0.28;
+          }
+          if (armL && armR) {
+            armL.shoulder.rotation.x = -2.4 + Math.sin(now * 0.008) * 0.22;
+            armR.shoulder.rotation.x = -2.5 + Math.cos(now * 0.008) * 0.22;
+          }
+        }
+      }
+      // Update 5-decimal live shot timer while aiming
+      if (isUnlocked && !isShooting && getActivePlayer().shots.length < MAX_ATTEMPTS) {
+        const elapsed = (now - shotClockStart) / 1000;
+        document.getElementById("liveTimerDisplay").textContent = `${elapsed.toFixed(5)} s`;
+      }
+
+      // Fast, skill-based timing needle so shots feel challenging and varied
+      if (!isShooting) {
+        meterPos += meterDir * 2.85;
+        if (meterPos >= 98) { meterPos = 98; meterDir = -1; }
+        if (meterPos <= 2)  { meterPos = 2;  meterDir = 1; }
+        document.getElementById("meterNeedle").style.left = `calc(${meterPos}% - 4px)`;
+      }
+
+      // 3D Ball position & trajectory + dynamic crowd anticipation
+      if (ballMesh) {
+        if (ballAnim3D) {
+          // Slow-motion cinematic feel during multi-angle cuts
+          const speed = currentCamMode === "cinematic"
+            ? (ballAnim3D.progress > 0.34 ? 0.014 : 0.022)
+            : 0.032;
+          ballAnim3D.progress += speed;
+          const t = Math.min(1, ballAnim3D.progress);
+
+          // Crowd swells & brightens smoothly as the ball arcs toward the rim
+          if (crowdAmbienceGain && crowdAmbienceFilter && soundEnabled) {
+            const momentumBoost = Math.min(0.05, currentStreak * 0.012);
+            const flightSwell = Math.sin(Math.min(1, t) * Math.PI * 0.85) * 0.07;
+            crowdAmbienceGain.gain.value = (0.06 + momentumBoost + flightSwell) * broadcastVolume;
+            crowdAmbienceFilter.frequency.value = 340 + t * 340 + currentStreak * 45;
+          }
+
+          // Mid-flight live commentator call
+          if (!ballAnim3D.midCalled && t >= 0.48) {
+            ballAnim3D.midCalled = true;
+            const midText = ballAnim3D.made
+              ? "High arc, looking right on target..."
+              : "Up in the air, tracking toward the iron...";
+            document.getElementById("nbaCommentaryText").textContent = midText;
+          }
+          const sx = ballAnim3D.sx, sz = ballAnim3D.sz;
+          const ex = 0, ez = -7.2;
+
+          let bx = sx + (ex - sx) * t;
+          let bz = sz + (ez - sz) * t;
+          let by = 1.4 + (3.05 - 1.4) * t + 3.2 * Math.sin(Math.PI * t);
+
+          if (ballAnim3D.made && t > 0.85) {
+            const st = (t - 0.85) / 0.15;
+            by = 3.05 - st * 1.4;
+          } else if (!ballAnim3D.made && t > 0.78) {
+            const bt = (t - 0.78) / 0.22;
+            bx += bt * 1.6;
+            bz += bt * 1.2;
+            by = 3.05 + Math.sin(bt * Math.PI) * 0.9 - bt * 2.1;
+          }
+
+          const curBallPos = new THREE.Vector3(bx, Math.max(0.24, by), bz);
+          ballMesh.position.copy(curBallPos);
+          if (shooterMesh) {
+            const jumpH = t < 0.30 ? Math.sin((t / 0.30) * Math.PI) * 0.45 : 0;
+            shooterMesh.position.y = jumpH;
+            const { armL, armR, legL, legR } = shooterMesh.userData;
+            // Full jump-shot extension & wrist follow-through
+            armR.shoulder.rotation.x = t < 0.25 ? 2.45 : 2.15;
+            armR.elbow.rotation.x = 0.15;
+            armL.shoulder.rotation.x = 1.55;
+            armL.elbow.rotation.x = 0.45;
+            legL.rotation.x = jumpH > 0.05 ? 0.08 : -0.14;
+            legR.rotation.x = jumpH > 0.05 ? -0.05 : 0.14;
+          }
+          ballMesh.rotation.x += 0.16;
+          ballMesh.rotation.z += 0.08;
+
+          // Asphalt Legends-style 3-angle cinematic camera cuts during shot flight
+          if (currentCamMode === "cinematic" && camera) {
+            if (t < 0.36) {
+              // Cut 1: Low-angle Launch Cam behind shooter looking up at the arc
+              const dx = ballAnim3D.sx;
+              const dz = ballAnim3D.sz + 7.2;
+              const len = Math.hypot(dx, dz) || 1;
+              camera.fov = 48;
+              camera.updateProjectionMatrix();
+              camera.position.set(
+                ballAnim3D.sx + (dx / len) * 2.2,
+                1.55 + t * 1.4,
+                ballAnim3D.sz + (dz / len) * 2.2
+              );
+              camera.lookAt(curBallPos);
+            } else if (t < 0.72) {
+              // Cut 2: Mid-Air Side Orbit Chase Cam sweeping around the ball
+              const sub = (t - 0.36) / 0.36;
+              const angle = -0.7 + sub * 1.3;
+              camera.fov = 40;
+              camera.updateProjectionMatrix();
+              camera.position.set(
+                curBallPos.x + Math.cos(angle) * 3.4,
+                curBallPos.y + 0.9,
+                curBallPos.z + Math.sin(angle) * 3.4
+              );
+              camera.lookAt(curBallPos);
+            } else {
+              // Cut 3: Dramatic Rim / Backboard Impact Cam
+              camera.fov = 42;
+              camera.updateProjectionMatrix();
+              camera.position.set(2.3, 3.85, -9.1);
+              camera.lookAt(0, 2.85, -7.2);
+            }
+          }
+
+          if (t >= 1) {
+            const finished = ballAnim3D;
+            ballAnim3D = null;
+            isShooting = false;
+            cinematicHoldUntil = now + 650;
+            if (finished.made) {
+              netShake = 1.0;
+              playSwishSound();
+            } else {
+              playMissSound();
+            }
+            recordShot(finished.zoneId, finished.made, finished.timeSec);
+          }
+        } else {
+          const z = ZONES[selectedZoneId];
+          if (shooterMesh) {
+            shooterMesh.position.set(z.x3, 0, z.z3);
+            shooterMesh.lookAt(0, 0, -7.2);
+            const { armL, armR, legL, legR } = shooterMesh.userData;
+            // Ready shooting pocket stance (notice lookAt points +Z toward hoop, so +X rotation raises arms forward)
+            armR.shoulder.rotation.x = 1.25;
+            armR.elbow.rotation.x = 1.05;
+            armL.shoulder.rotation.x = 1.15;
+            armL.elbow.rotation.x = 0.95;
+            legL.rotation.x = -0.14;
+            legR.rotation.x = 0.14;
+            // Align basketball right in shooter's raised shooting pocket
+            const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(shooterMesh.quaternion);
+            const right = new THREE.Vector3(-1, 0, 0).applyQuaternion(shooterMesh.quaternion);
+            ballMesh.position.copy(shooterMesh.position)
+              .add(new THREE.Vector3(0, 1.78 + Math.sin(now * 0.004) * 0.03, 0))
+              .add(forward.multiplyScalar(0.38))
+              .add(right.multiplyScalar(0.14));
+          }
+          if (currentCamMode === "cinematic" && camera && now > cinematicHoldUntil) {
+            camera.fov += (48 - camera.fov) * 0.12;
+            camera.updateProjectionMatrix();
+            camera.position.lerp(new THREE.Vector3(7.2, 6.2, 5.2), 0.1);
+            camera.lookAt(0, 1.4, -4.5);
+          }
+        }
+      }
+
+      if (netMesh) {
+        if (netShake > 0) {
+          netMesh.rotation.z = Math.sin(now * 0.05) * 0.25 * netShake;
+          netShake = Math.max(0, netShake - 0.035);
+        } else {
+          netMesh.rotation.z = 0;
+        }
+      }
+
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    // =========================================================================
+    // 8. SHOOTING, SIMULATION & RECORDING
+    // =========================================================================
+    function shootOnce() {
+      if (!isUnlocked) return;
+      const player = getActivePlayer();
+      if (player.shots.length >= MAX_ATTEMPTS) {
+        showToast(`${player.name} already completed 25 shots (5 per zone)!`);
+        return;
+      }
+      if (getZoneCount(player, selectedZoneId) >= MAX_PER_ZONE) {
+        selectedZoneId = findNextOpenZone(player, selectedZoneId);
+        updateSweetSpotUI();
+        renderZoneButtons();
+        update3DZoneHighlights();
+        updateCameraPosition();
+      }
+      if (isShooting) return;
+
+      const shotTimeSec = (performance.now() - shotClockStart) / 1000;
+      document.getElementById("liveTimerDisplay").textContent = `${shotTimeSec.toFixed(5)} s`;
+
+      const z = ZONES[selectedZoneId];
+      const center = Math.max(15, Math.min(85, 50 + windShift));
+      const inSweet = Math.abs(meterPos - center) <= z.sweetWidth / 2;
+      let defenderPenalty = 0;
+      if (level2Enabled && defenderMesh && Math.abs(defenderMesh.position.x - z.x3 * 0.5) < 1.1) {
+        defenderPenalty = 0.14;
+      }
+      const prob = Math.max(0.08, (inSweet ? Math.min(0.95, z.baseProb + 0.34) : Math.max(0.12, z.baseProb - 0.18)) - defenderPenalty);
+      if (level2Enabled) rollWind();
+      const made = Math.random() < prob ? 1 : 0;
+
+      isShooting = true;
+      startCrowdAmbience();
+      const releaseCall = player.shots.length === MAX_ATTEMPTS - 1
+        ? `Final shot for ${player.name} from ${z.name}...`
+        : `${player.name} pulls up from ${z.name}...`;
+      document.getElementById("nbaCommentaryText").textContent = releaseCall;
+      speakBroadcast(releaseCall, true);
+      ballAnim3D = {
+        sx: z.x3,
+        sz: z.z3,
+        progress: 0,
+        made,
+        zoneId: z.id,
+        timeSec: shotTimeSec
+      };
+    }
+
+    function simulateShots(count) {
+      const player = getActivePlayer();
+      const remaining = MAX_ATTEMPTS - player.shots.length;
+      if (remaining <= 0) {
+        showToast(`${player.name} already has 25 shots.`);
+        return;
+      }
+      const n = Math.min(count, remaining);
+      for (let i = 0; i < n; i++) {
+        if (getZoneCount(player, selectedZoneId) >= MAX_PER_ZONE) {
+          selectedZoneId = findNextOpenZone(player, selectedZoneId);
+        }
+        const z = ZONES[selectedZoneId];
+        const made = Math.random() < z.baseProb ? 1 : 0;
+        const simTime = 1.15 + Math.random() * 1.45;
+        player.shots.push({ zoneId: z.id, made, timeSec: simTime });
+        if (getZoneCount(player, selectedZoneId) >= MAX_PER_ZONE && player.shots.length < MAX_ATTEMPTS) {
+          selectedZoneId = findNextOpenZone(player, selectedZoneId);
+        }
+      }
+      shotClockStart = performance.now();
+      playClickSound();
+      renderAll();
+      showToast(`Simulated ${n} balanced shots for ${player.name}`);
+    }
+
+    function recordShot(zoneId, made, timeSec) {
+      const player = getActivePlayer();
+      if (player.shots.length >= MAX_ATTEMPTS) return;
+      player.shots.push({ zoneId, made, timeSec });
+      shotClockStart = performance.now();
+
+      setCommentary(zoneId, made);
+      const badge = document.getElementById("shotFeedbackBadge");
+      if (made === 1) {
+        badge.textContent = `Swish! +${ZONES[zoneId].pts} pts (${timeSec.toFixed(5)}s)`;
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E8EFEA] border border-[#5F7D6A]/40 text-[#3B5545]";
+      } else {
+        badge.textContent = `Rim Out! (${timeSec.toFixed(5)}s)`;
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FAEDE6] border border-[#D17A52]/40 text-[#B55F38]";
+      }
+
+      if (getZoneCount(player, zoneId) >= MAX_PER_ZONE && player.shots.length < MAX_ATTEMPTS) {
+        const nextZone = findNextOpenZone(player, zoneId);
+        if (nextZone !== zoneId) {
+          selectedZoneId = nextZone;
+          showToast(`${ZONES[zoneId].code} complete (5/5)! Auto-switched to ${ZONES[nextZone].code}`);
+        }
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // 9. MATRIX MATH & UI RENDERING
+    // =========================================================================
+    function computePlayerStats(player) {
+      const attempts = player.shots.length;
+      let made = 0, points = 0, totalTime = 0;
+      const zoneMade = [0, 0, 0, 0, 0];
+      const zoneAtt = [0, 0, 0, 0, 0];
+
+      player.shots.forEach(s => {
+        zoneAtt[s.zoneId]++;
+        totalTime += s.timeSec || 0;
+        if (s.made === 1) {
+          made++;
+          zoneMade[s.zoneId]++;
+          points += ZONES[s.zoneId].pts;
+        }
+      });
+
+      const pct = attempts > 0 ? (made / attempts) * 100 : 0;
+      const pps = attempts > 0 ? points / attempts : 0;
+      const avgTime = attempts > 0 ? totalTime / attempts : 0;
+      return { attempts, made, points, pct, pps, avgTime, zoneMade, zoneAtt };
+    }
+
+    function computeSimilarityMatrix() {
+      const B = players.map(p => computePlayerStats(p).zoneMade);
+      const N = B.length;
+      const S = Array.from({ length: N }, () => Array(N).fill(0));
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          let sum = 0;
+          for (let k = 0; k < 5; k++) sum += B[i][k] * B[j][k];
+          S[i][j] = sum;
+        }
+      }
+      return { B, S };
+    }
+
+    function renderZoneWeightInputs() {
+      const wrap = document.getElementById("zoneWeightsInputs");
+      wrap.innerHTML = ZONES.map(z => `
+        <label class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-white border border-[#E2DDD3] text-[11px]">
+          <span class="font-bold mono text-[#5F7D6A]">${z.code}</span>
+          <input type="number" min="1" max="10" value="${z.pts}" data-weight-zone="${z.id}" class="w-10 text-right mono font-bold text-[#2C3639] bg-transparent focus:outline-none" />
+        </label>
+      `).join("");
+
+      wrap.querySelectorAll("input[data-weight-zone]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const zId = Number(inp.dataset.weightZone);
+          const v = Math.min(10, Math.max(1, parseInt(inp.value, 10) || 1));
+          ZONES[zId].pts = v;
+          renderAll();
+        });
+      });
+    }
+
+    function renderZoneButtons() {
+      const player = getActivePlayer();
+      const container = document.getElementById("zoneButtons");
+      container.innerHTML = ZONES.map(z => {
+        const cnt = getZoneCount(player, z.id);
+        const full = cnt >= MAX_PER_ZONE;
+        return `
+          <button type="button" data-zone="${z.id}" class="zone-btn px-2 py-2 rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] text-left cursor-pointer ${z.id === selectedZoneId ? 'active' : full ? 'opacity-55 hover:bg-[#EFECE6]' : 'hover:bg-[#EFECE6]'}">
+            <div class="flex items-center justify-between text-[11px] font-bold mono">
+              <span>${z.code} &bull; ${z.pts}pt</span>
+              <span class="text-[10px] ${z.id === selectedZoneId ? 'text-emerald-100' : full ? 'text-[#5F7D6A]' : 'text-[#6B7578]'}">${cnt}/5</span>
+            </div>
+            <div class="text-[11px] truncate opacity-90">${z.short}</div>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const zId = Number(btn.dataset.zone);
+          if (getZoneCount(player, zId) >= MAX_PER_ZONE && player.shots.length < MAX_ATTEMPTS) {
+            showToast(`${ZONES[zId].code} already has 5/5 shots! Pick an open zone.`);
+            return;
+          }
+          selectedZoneId = zId;
+          playClickSound();
+          updateSweetSpotUI();
+          renderZoneButtons();
+          update3DZoneHighlights();
+          updateCameraPosition();
+        });
+      });
+    }
+
+    function rollWind() {
+      windShift = level2Enabled ? Math.round((Math.random() * 2 - 1) * 18) : 0;
+      const wb = document.getElementById("windBadge");
+      if (level2Enabled) {
+        wb.classList.remove("hidden");
+        wb.textContent = `Wind: ${windShift >= 0 ? '+' : ''}${windShift}% ${windShift >= 0 ? '→' : '←'}`;
+      } else {
+        wb.classList.add("hidden");
+      }
+    }
+
+    function updateSweetSpotUI() {
+      const z = ZONES[selectedZoneId];
+      const band = document.getElementById("sweetSpotBand");
+      const center = Math.max(15, Math.min(85, 50 + windShift));
+      band.style.left = `${center - z.sweetWidth / 2}%`;
+      band.style.width = `${z.sweetWidth}%`;
+      document.getElementById("zoneOddsLabel").textContent = `Zone: ${z.name} (${z.pts} pts)`;
+      const hud = document.getElementById("hudTelemetry");
+      if (hud) {
+        const cnt = getZoneCount(getActivePlayer(), z.id);
+        hud.textContent = `${z.code} • ${z.pts}pt • ${cnt}/5${level2Enabled ? ' • L2' : ''}`;
+      }
+    }
+
+    function renderPlayerTabs() {
+      const singleBtn = document.getElementById("modeSingleBtn");
+      const multiBtn = document.getElementById("modeMultiBtn");
+      const addGroup = document.getElementById("multiplayerAddGroup");
+
+      if (gameMode === "single") {
+        singleBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition bg-[#2C3639] text-white";
+        multiBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition text-[#6B7578] hover:text-[#2C3639]";
+        addGroup.classList.add("hidden");
+      } else {
+        multiBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition bg-[#2C3639] text-white";
+        singleBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition text-[#6B7578] hover:text-[#2C3639]";
+        addGroup.classList.remove("hidden");
+      }
+
+      const visiblePlayers = gameMode === "single" ? [getActivePlayer()] : players;
+      const wrap = document.getElementById("playerTabs");
+      wrap.innerHTML = visiblePlayers.map(p => {
+        const isActive = p.id === activePlayerId;
+        return `
+          <button type="button" data-pid="${p.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition ${isActive ? 'bg-[#5F7D6A] text-white shadow-sm' : 'bg-[#FAF9F6] border border-[#E2DDD3] text-[#2C3639] hover:bg-[#EFECE6]'}">
+            ${p.name} <span class="mono opacity-80">(${p.shots.length}/25)</span>
+          </button>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activePlayerId = btn.dataset.pid;
+          shotClockStart = performance.now();
+          playClickSound();
+          renderAll();
+        });
+      });
+
+      const renameInput = document.getElementById("editPlayerNameInput");
+      if (document.activeElement !== renameInput) {
+        renameInput.value = getActivePlayer().name;
+      }
+    }
+
+    function renderStatsStrip() {
+      const st = computePlayerStats(getActivePlayer());
+      document.getElementById("statAttempts").textContent = st.attempts;
+      document.getElementById("statMade").textContent = st.made;
+      document.getElementById("statPct").textContent = `${st.pct.toFixed(1)}%`;
+      document.getElementById("statPps").textContent = st.pps.toFixed(2);
+      document.getElementById("avgTimeDisplay").textContent = `${st.avgTime.toFixed(5)} s`;
+    }
+
+    function renderMatrixA() {
+      const player = getActivePlayer();
+      const wrap = document.getElementById("matrixAContainer");
+      let html = `<div class="space-y-1.5"><div class="flex items-center gap-1 text-[10px] mono text-[#6B7578]"><div class="w-28 shrink-0 font-semibold">Zone \\ Shot #</div>`;
+      for (let c = 1; c <= MAX_ATTEMPTS; c++) html += `<div class="w-6 text-center">${c}</div>`;
+      html += `<div class="w-14 text-right font-semibold pl-2">Sum</div></div>`;
+
+      ZONES.forEach(z => {
+        let rowSum = 0;
+        html += `<div class="flex items-center gap-1"><div class="w-28 shrink-0 text-xs font-semibold text-[#2C3639] truncate">${z.code}: ${z.short}</div>`;
+        for (let c = 0; c < MAX_ATTEMPTS; c++) {
+          const shot = player.shots[c];
+          if (!shot) {
+            html += `<span class="mat-cell mat-empty" title="Unplayed">&middot;</span>`;
+          } else if (shot.zoneId === z.id) {
+            if (shot.made === 1) rowSum++;
+            html += `<button type="button" data-shot-idx="${c}" class="mat-cell ${shot.made === 1 ? 'mat-1' : 'mat-0'}" title="Click to toggle 0/1">${shot.made}</button>`;
+          } else {
+            html += `<span class="mat-cell mat-0 opacity-40" title="Shot taken in ${ZONES[shot.zoneId].code}">0</span>`;
+          }
+        }
+        html += `<div class="w-14 text-right mono text-xs font-bold text-[#5F7D6A] pl-2">${rowSum}</div></div>`;
+      });
+      html += `</div>`;
+      wrap.innerHTML = html;
+
+      wrap.querySelectorAll("button[data-shot-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.shotIdx);
+          const s = player.shots[idx];
+          if (s) {
+            s.made = s.made === 1 ? 0 : 1;
+            playClickSound();
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function renderFlowchart() {
+      const player = getActivePlayer();
+      const st = computePlayerStats(player);
+      const maxMade = Math.max(1, ...st.zoneMade);
+      const svg = document.getElementById("flowchartSvg");
+      const zoneY = [46, 114, 182, 250, 318];
+
+      let out = `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#8D9993" /></marker></defs>`;
+      ZONES.forEach((z, i) => {
+        const made = st.zoneMade[i], att = st.zoneAtt[i];
+        const strokeW = att === 0 ? 1.5 : 2 + (made / maxMade) * 5;
+        const color = made > 0 ? "#5F7D6A" : "#CBC5B9";
+        out += `<path d="M 110 182 C 155 182, 165 ${zoneY[i]}, 205 ${zoneY[i]}" fill="none" stroke="${color}" stroke-width="${strokeW}" stroke-opacity="0.75" />`;
+        out += `<path d="M 325 ${zoneY[i]} C 365 ${zoneY[i]}, 375 182, 415 182" fill="none" stroke="${color}" stroke-width="${strokeW}" stroke-opacity="0.75" marker-end="url(#arrow)" />`;
+      });
+
+      out += `<rect x="14" y="144" width="96" height="76" rx="14" fill="#2C3639" />
+        <text x="62" y="176" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">${player.name}</text>
+        <text x="62" y="196" text-anchor="middle" fill="#B7C9BE" font-size="11" font-family="JetBrains Mono">${st.made}/${st.attempts} (${st.pct.toFixed(0)}%)</text>`;
+
+      ZONES.forEach((z, i) => {
+        const made = st.zoneMade[i], att = st.zoneAtt[i];
+        const isBest = made > 0 && made === Math.max(...st.zoneMade);
+        out += `<rect x="205" y="${zoneY[i] - 21}" width="120" height="42" rx="10" fill="${isBest ? '#5F7D6A' : '#FFFFFF'}" stroke="${isBest ? '#3E5747' : '#D5CFC3'}" stroke-width="1.8" />
+          <text x="265" y="${zoneY[i] - 3}" text-anchor="middle" fill="${isBest ? '#FFFFFF' : '#2C3639'}" font-size="11" font-weight="700">${z.code}: ${z.short}</text>
+          <text x="265" y="${zoneY[i] + 12}" text-anchor="middle" fill="${isBest ? '#E8EFEA' : '#6B7578'}" font-size="10" font-family="JetBrains Mono">${made}/${att} made</text>`;
+      });
+
+      out += `<rect x="422" y="120" width="164" height="124" rx="14" fill="#FAEDE6" stroke="#D17A52" stroke-width="2" />
+        <text x="504" y="146" text-anchor="middle" fill="#B55F38" font-size="12" font-weight="700">Matrix A &amp; B&middot;B&#x1D40;</text>
+        <text x="504" y="168" text-anchor="middle" fill="#2C3639" font-size="11" font-family="JetBrains Mono">PPS: ${st.pps.toFixed(2)}</text>
+        <text x="504" y="188" text-anchor="middle" fill="#2C3639" font-size="11" font-family="JetBrains Mono">Avg: ${st.avgTime.toFixed(3)}s</text>
+        <text x="504" y="212" text-anchor="middle" fill="#6B7578" font-size="10">v = [${st.zoneMade.join(", ")}]</text>`;
+
+      svg.innerHTML = out;
+      const maxVal = Math.max(...st.zoneMade);
+      document.getElementById("dominantZoneText").textContent = maxVal === 0
+        ? "No baskets yet — shoot to see flow!"
+        : `${ZONES[st.zoneMade.indexOf(maxVal)].name} (${maxVal} made)`;
+    }
+
+    function computePrincipalEigenvector(B) {
+      // 5x5 Zone Gram Matrix G = B^T * B, power iteration for top eigenvector u1
+      const G = Array.from({ length: 5 }, () => Array(5).fill(0));
+      for (let p = 0; p < B.length; p++) {
+        for (let i = 0; i < 5; i++) {
+          for (let j = 0; j < 5; j++) G[i][j] += B[p][i] * B[p][j];
+        }
+      }
+      let u = [1, 1, 1, 1, 1];
+      let totalEnergy = 0;
+      for (let i = 0; i < 5; i++) totalEnergy += G[i][i];
+      if (totalEnergy === 0) return { u: [0, 0, 0, 0, 0], topZoneIdx: -1 };
+
+      for (let iter = 0; iter < 25; iter++) {
+        const next = [0, 0, 0, 0, 0];
+        for (let i = 0; i < 5; i++) {
+          for (let j = 0; j < 5; j++) next[i] += G[i][j] * u[j];
+        }
+        const norm = Math.hypot(...next) || 1;
+        u = next.map(x => x / norm);
+      }
+      const absU = u.map(Math.abs);
+      const topZoneIdx = absU.indexOf(Math.max(...absU));
+      return { u: absU, topZoneIdx };
+    }
+
+    function renderSimilarityMatrices() {
+      const { B, S } = computeSimilarityMatrix();
+      const N = players.length;
+      document.getElementById("dimBLabel").textContent = `${N} × 5`;
+      document.getElementById("dimSLabel").textContent = `${N} × ${N}`;
+      document.getElementById("simModeTitle").innerHTML = simMatrixMode === "cosine" ? "Cosine %" : "B &middot; B<sup>T</sup>";
+
+      const dotBtn = document.getElementById("simDotBtn");
+      const cosBtn = document.getElementById("simCosBtn");
+      dotBtn.className = simMatrixMode === "dot"
+        ? "px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#2C3639] text-white cursor-pointer"
+        : "px-2 py-0.5 rounded-md text-[11px] font-semibold text-[#6B7578] cursor-pointer";
+      cosBtn.className = simMatrixMode === "cosine"
+        ? "px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#2C3639] text-white cursor-pointer"
+        : "px-2 py-0.5 rounded-md text-[11px] font-semibold text-[#6B7578] cursor-pointer";
+
+      let bHtml = `<table class="w-full text-xs mono border-collapse"><thead><tr class="text-[#6B7578] border-b border-[#E2DDD3]"><th class="text-left py-1.5 pr-2 font-sans">Player</th>${ZONES.map(z => `<th class="py-1.5 px-2 text-center">${z.code}</th>`).join("")}</tr></thead><tbody>`;
+      players.forEach((p, i) => {
+        bHtml += `<tr class="border-b border-[#EFECE6] last:border-0"><td class="py-1.5 pr-2 font-sans font-semibold text-[#2C3639] truncate max-w-[110px]">${p.name}</td>${B[i].map(val => `<td class="py-1.5 px-2 text-center ${val > 0 ? 'text-[#5F7D6A] font-bold' : 'text-[#9BA3A6]'}">${val}</td>`).join("")}</tr>`;
+      });
+      bHtml += `</tbody></table>`;
+      document.getElementById("matrixBContainer").innerHTML = bHtml;
+
+      // Compute display matrix (Dot or Cosine %)
+      const displayM = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (__, j) => {
+        if (simMatrixMode === "dot") return S[i][j];
+        const denom = Math.sqrt(S[i][i]) * Math.sqrt(S[j][j]);
+        return denom > 0 ? (S[i][j] / denom) * 100 : 0;
+      }));
+
+      let bestI = -1, bestJ = -1, bestVal = -1;
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          if (displayM[i][j] > bestVal) { bestVal = displayM[i][j]; bestI = i; bestJ = j; }
+        }
+      }
+
+      let sHtml = `<table class="w-full text-xs mono border-collapse"><thead><tr class="text-[#6B7578] border-b border-[#E2DDD3]"><th class="text-left py-1.5 pr-2 font-sans">Player</th>${players.map(p => `<th class="py-1.5 px-2 text-center truncate max-w-[70px]">${p.name}</th>`).join("")}</tr></thead><tbody>`;
+      players.forEach((p, i) => {
+        sHtml += `<tr class="border-b border-[#EFECE6] last:border-0"><td class="py-1.5 pr-2 font-sans font-semibold text-[#2C3639] truncate max-w-[100px]">${p.name}</td>${displayM[i].map((val, j) => {
+          const isDiag = i === j;
+          const isTopPair = !isDiag && ((i === bestI && j === bestJ) || (i === bestJ && j === bestI)) && bestVal > 0;
+          const cls = isTopPair ? "bg-[#FAEDE6] text-[#B55F38] font-bold rounded" : isDiag ? "text-[#6B7578] bg-[#EFECE6]/60 rounded" : "text-[#2C3639] font-semibold";
+          const txt = simMatrixMode === "cosine" ? `${val.toFixed(0)}%` : val;
+          return `<td data-si="${i}" data-sj="${j}" class="py-1.5 px-2 text-center cursor-pointer hover:ring-1 hover:ring-[#D17A52] ${cls}">${txt}</td>`;
+        }).join("")}</tr>`;
+      });
+      sHtml += `</tbody></table>`;
+      const sContainer = document.getElementById("matrixSContainer");
+      sContainer.innerHTML = sHtml;
+      sContainer.querySelectorAll("td[data-si]").forEach(td => {
+        const showProof = () => {
+          const i = Number(td.dataset.si), j = Number(td.dataset.sj);
+          const vi = B[i], vj = B[j];
+          const terms = vi.map((a, k) => `(${a}·${vj[k]})`).join(" + ");
+          const dot = S[i][j];
+          const proofBar = document.getElementById("mathProofBar");
+          if (simMatrixMode === "dot") {
+            proofBar.innerHTML = `<strong>(${players[i].name}, ${players[j].name}):</strong> ${terms} = <span class="text-[#D17A52] font-bold">${dot}</span>`;
+          } else {
+            const ni = Math.sqrt(S[i][i]).toFixed(2), nj = Math.sqrt(S[j][j]).toFixed(2);
+            const pct = displayM[i][j].toFixed(1);
+            proofBar.innerHTML = `<strong>cos(&theta;):</strong> (${terms}) / (${ni} × ${nj}) = <span class="text-[#D17A52] font-bold">${pct}%</span>`;
+          }
+        };
+        td.addEventListener("mouseenter", showProof);
+        td.addEventListener("click", showProof);
+      });
+
+      const badge = document.getElementById("topPairBadge");
+      const insight = document.getElementById("similarityInsight");
+      if (N < 2) {
+        badge.textContent = "Add 2+ players to compare";
+        insight.innerHTML = `Switch to <strong>Multiplayer</strong> or click <strong>3-Player Demo</strong> to compare players via <span class="mono">B &middot; B<sup>T</sup></span> and Cosine %.`;
+      } else if (bestVal <= 0) {
+        badge.textContent = "No shared zone makes yet";
+        insight.innerHTML = `Players haven&rsquo;t overlapped in made zones yet &mdash; keep shooting to light up off-diagonal entries.`;
+      } else {
+        const fmt = simMatrixMode === "cosine" ? `${bestVal.toFixed(1)}%` : bestVal;
+        badge.textContent = `Closest Match: ${players[bestI].name} & ${players[bestJ].name} (${fmt})`;
+        insight.innerHTML = `<strong>Matrix Connection Found:</strong> <span class="font-semibold text-[#B55F38]">${players[bestI].name}</span> and <span class="font-semibold text-[#B55F38]">${players[bestJ].name}</span> have the highest ${simMatrixMode === "cosine" ? "Cosine Similarity" : "dot product"} (<span class="mono font-bold">${fmt}</span>)!`;
+      }
+
+      // Principal Eigenvector Ranking + 3D Court Eigenvector Arrow
+      const { u, topZoneIdx } = computePrincipalEigenvector(B);
+      const eigenBox = document.getElementById("eigenInsight");
+      if (topZoneIdx === -1) {
+        eigenBox.innerHTML = `<strong>Principal Eigenvector (Class Style):</strong> Shoot to compute <span class="mono">u<sub>1</sub></span> of <span class="mono">B<sup>T</sup>B</span>.`;
+        if (eigenArrow) eigenArrow.visible = false;
+      } else {
+        eigenBox.innerHTML = `<strong>Principal Shooting Style (Top Eigenvector u<sub>1</sub>):</strong> <span class="font-semibold text-[#456150]">${ZONES[topZoneIdx].name}</span> leads <span class="mono">[${u.map(x => x.toFixed(2)).join(", ")}]</span>`;
+        if (eigenArrow) {
+          const tz = ZONES[topZoneIdx];
+          const origin = new THREE.Vector3(0, 0.08, -7.0);
+          const target = new THREE.Vector3(tz.x3, 0.08, tz.z3);
+          const dir = target.clone().sub(origin);
+          const len = Math.max(1.5, dir.length() - 0.6);
+          eigenArrow.position.copy(origin);
+          eigenArrow.setDirection(dir.normalize());
+          eigenArrow.setLength(len, 0.75, 0.42);
+          eigenArrow.visible = true;
+        }
+      }
+    }
+
+    function renderObservationAndZones() {
+      const player = getActivePlayer();
+      const st = computePlayerStats(player);
+      const box = document.getElementById("autoObservationBox");
+      const badge = document.getElementById("archetypeBadge");
+      const list = document.getElementById("zoneBreakdownList");
+
+      if (st.attempts === 0) {
+        badge.textContent = "Warming Up";
+        box.innerHTML = `<strong>${player.name}</strong> is lacing up their sneakers. Take a few shots on the 3D court to generate a live shooting profile!`;
+      } else {
+        const maxMade = Math.max(...st.zoneMade);
+        const bestZone = ZONES[st.zoneMade.indexOf(maxMade)];
+        let bestEv = -1, bestEvZone = ZONES[0];
+        ZONES.forEach((z, idx) => {
+          const att = st.zoneAtt[idx];
+          const ev = att > 0 ? (st.zoneMade[idx] / att) * z.pts : 0;
+          if (ev > bestEv) { bestEv = ev; bestEvZone = z; }
+        });
+        let title = st.pps >= 1.65 ? "Eigenvalue Sniper" : st.pct < 30 && st.attempts >= 5 ? "Chaos Theorist" : "Balanced Mathematician";
+        badge.textContent = title;
+        box.innerHTML = `<strong>${player.name}</strong> is shooting <strong>${st.pct.toFixed(1)}%</strong> with <strong>${st.pps.toFixed(2)} PPS</strong> and avg release <strong>${st.avgTime.toFixed(5)} s</strong>. Top zone: <strong>${maxMade > 0 ? bestZone.name : 'Still searching'}</strong>. Optimal EV zone: <strong class="text-[#B55F38]">${bestEvZone.code} (${bestEv.toFixed(2)} EV)</strong>.`;
+      }
+
+      list.innerHTML = ZONES.map((z, i) => {
+        const m = st.zoneMade[i], a = st.zoneAtt[i];
+        const p = a > 0 ? Math.round((m / a) * 100) : 0;
+        return `<div class="flex items-center gap-2 text-xs"><span class="w-24 font-medium text-[#2C3639] truncate">${z.code}: ${z.short}</span><div class="flex-1 h-2.5 rounded-full bg-[#EFECE6] overflow-hidden"><div class="h-full bg-[#5F7D6A] rounded-full transition-all" style="width: ${p}%"></div></div><span class="w-16 text-right mono text-[#6B7578]">${m}/${a} (${p}%)</span></div>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderPlayerTabs();
+      renderZoneButtons();
+      updateSweetSpotUI();
+      renderStatsStrip();
+      renderMatrixA();
+      renderFlowchart();
+      renderSimilarityMatrices();
+      renderObservationAndZones();
+      update3DZoneHighlights();
+      updateCourtHeatmap();
+    }
+
+    function loadClassroomDemo() {
+      const makeBalancedShots = (zoneSkill) => {
+        const arr = [];
+        for (let zId = 0; zId < 5; zId++) {
+          for (let s = 0; s < MAX_PER_ZONE; s++) {
+            arr.push({ zoneId: zId, made: Math.random() < zoneSkill[zId] ? 1 : 0, timeSec: 1.2 + Math.random() * 1.4 });
+          }
+        }
+        return arr;
+      };
+      gameMode = "multi";
+      players = [
+        { id: "p1", name: "Aarav (3pt)", shots: makeBalancedShots([0.80, 0.75, 0.70, 0.40, 0.40]) },
+        { id: "p2", name: "Meera (Paint)", shots: makeBalancedShots([0.25, 0.25, 0.35, 0.80, 0.90]) },
+        { id: "p3", name: "Kabir (Wing)", shots: makeBalancedShots([0.75, 0.80, 0.60, 0.45, 0.45]) }
+      ];
+      activePlayerId = "p1";
+      playClickSound();
+      renderAll();
+      showToast("Loaded 3-Player Classroom Demo!");
+    }
+
+    function exportCSV() {
+      const lines = ["HoopMatrix 3D Lab - IISER Mohali MTH 101 Export", "", "PLAYER SUMMARY", "Player,Attempts,Made,FG%,Points,PPS,AvgTimeSec,Z1,Z2,Z3,Z4,Z5"];
+      players.forEach(p => {
+        const st = computePlayerStats(p);
+        lines.push(`"${p.name}",${st.attempts},${st.made},${st.pct.toFixed(1)}%,${st.points},${st.pps.toFixed(2)},${st.avgTime.toFixed(5)},${st.zoneMade.join(",")}`);
+      });
+      const { S } = computeSimilarityMatrix();
+      lines.push("", "SIMILARITY MATRIX (B * B^T)", "Player," + players.map(p => `"${p.name}"`).join(","));
+      players.forEach((p, i) => lines.push(`"${p.name}",` + S[i].join(",")));
+      const notes = document.getElementById("editableNotes").value.replace(/"/g, '""');
+      lines.push("", "LAB NOTES", `"${notes}"`);
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hoopmatrix_3d_mth101.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Exported hoopmatrix_3d_mth101.csv");
+    }
+
+    // =========================================================================
+    // 10. INIT & EVENT LISTENERS
+    // =========================================================================
+    window.addEventListener("load", () => {
+      refillQuoteDeck();
+      initTicker();
+      initThreeCourt();
+      openMathGate("entry");
+
+      // Periodic random math joke notifications
+      setInterval(() => {
+        if (isUnlocked) showRandomJoke();
+      }, 22000);
+
+      // Gate form submission
+      document.getElementById("gateForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = Number(document.getElementById("gateAnswerInput").value);
+        if (Math.abs(val - gateExpectedAnswer) < 1e-6) {
+          document.getElementById("mathGateModal").classList.add("hidden");
+          if (gateMode === "entry") {
+            isUnlocked = true;
+            shotClockStart = performance.now();
+            playClickSound();
+            startCrowdAmbience();
+            startSoftAmbientMusic();
+            setTimeout(showRandomJoke, 3500);
+          } else {
+            const st = computePlayerStats(getActivePlayer());
+            document.getElementById("farewellStatsText").textContent =
+              `${getActivePlayer().name} finished ${st.made}/${st.attempts} (${st.pct.toFixed(1)}%, ${st.pps.toFixed(2)} PPS). Download your CSV or jump back on court!`;
+            document.getElementById("farewellModal").classList.remove("hidden");
+            document.getElementById("farewellModal").classList.add("flex");
+          }
+        } else {
+          document.getElementById("gateError").classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("gateCancelExitBtn").addEventListener("click", () => {
+        document.getElementById("mathGateModal").classList.add("hidden");
+      });
+
+      document.getElementById("leaveSessionBtn").addEventListener("click", () => openMathGate("exit"));
+      document.getElementById("returnToCourtBtn").addEventListener("click", () => {
+        document.getElementById("farewellModal").classList.add("hidden");
+        document.getElementById("farewellModal").classList.remove("flex");
+        shotClockStart = performance.now();
+      });
+      document.getElementById("farewellCsvBtn").addEventListener("click", exportCSV);
+
+      // Exit-intent detection when leaving toward top of window
+      document.addEventListener("mouseleave", (e) => {
+        if (e.clientY <= 2 && isUnlocked && !exitIntentShown && document.getElementById("mathGateModal").classList.contains("hidden")) {
+          exitIntentShown = true;
+          openMathGate("exit");
+        }
+      });
+
+      // Restore & save notes
+      const notesEl = document.getElementById("editableNotes");
+      try {
+        const saved = localStorage.getItem("hoopmatrix_notes");
+        if (saved) notesEl.value = saved;
+      } catch (_) {}
+      notesEl.addEventListener("input", () => {
+        try { localStorage.setItem("hoopmatrix_notes", notesEl.value); } catch (_) {}
+      });
+
+      document.getElementById("triggerJokeBtn").addEventListener("click", showRandomJoke);
+      document.getElementById("closeJokeBtn").addEventListener("click", () => {
+        document.getElementById("jokePopup").classList.add("opacity-0", "pointer-events-none", "translate-y-3");
+      });
+
+      document.getElementById("cameraSelect").addEventListener("change", (e) => {
+        currentCamMode = e.target.value;
+        updateCameraPosition();
+      });
+      function applyAmbiencePreset(style) {
+        const presets = {
+          maple:    { sky: 0xDCD5C5, apron: 0x3D4C45, sun: 0xfff6e5, intensity: 0.95 },
+          oak:      { sky: 0xE6DFD3, apron: 0x495850, sun: 0xfffaf0, intensity: 0.95 },
+          sage:     { sky: 0xDCE5DF, apron: 0x3A4D43, sun: 0xf4fbf7, intensity: 0.90 },
+          sunset:   { sky: 0xF0CFC0, apron: 0x5B4038, sun: 0xffc899, intensity: 1.05 },
+          midnight: { sky: 0x161E22, apron: 0x1C262B, sun: 0xb8d4e8, intensity: 0.78 },
+          cyber:    { sky: 0x10181C, apron: 0x142228, sun: 0x8ef0c5, intensity: 0.85 }
+        };
+        const p = presets[style] || presets.maple;
+        if (scene) {
+          scene.background = new THREE.Color(p.sky);
+          scene.fog = new THREE.Fog(p.sky, 18, 42);
+        }
+        if (apronMesh) apronMesh.material.color.setHex(p.apron);
+        if (spotMain) {
+          spotMain.color.setHex(p.sun);
+          spotMain.intensity = p.intensity;
+        }
+      }
+
+      document.getElementById("floorSelect").addEventListener("change", (e) => {
+        const val = e.target.value;
+        if (courtMesh) {
+          courtMesh.material.map = createFloorTexture(val);
+          courtMesh.material.needsUpdate = true;
+        }
+        applyAmbiencePreset(val);
+      });
+
+      document.getElementById("instructorQuickEnterBtn").addEventListener("click", () => {
+        document.getElementById("mathGateModal").classList.add("hidden");
+        isUnlocked = true;
+        shotClockStart = performance.now();
+        playClickSound();
+        startSoftAmbientMusic();
+        showToast("Instructor Quick-Enter unlocked!");
+      });
+      document.getElementById("ballSelect").addEventListener("change", (e) => {
+        if (ballMesh) {
+          ballMesh.material.map = createBallTexture(e.target.value);
+          ballMesh.material.needsUpdate = true;
+        }
+      });
+
+      document.getElementById("shootBtn").addEventListener("click", shootOnce);
+      document.getElementById("sim5Btn").addEventListener("click", () => simulateShots(5));
+      document.getElementById("simAllBtn").addEventListener("click", () => simulateShots(25));
+      document.getElementById("demoBtn").addEventListener("click", loadClassroomDemo);
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
+
+      document.getElementById("resetPlayerBtn").addEventListener("click", () => {
+        getActivePlayer().shots = [];
+        shotClockStart = performance.now();
+        playClickSound();
+        renderAll();
+        showToast("Player shots cleared.");
+      });
+
+      document.getElementById("addPlayerBtn").addEventListener("click", () => {
+        const inp = document.getElementById("newPlayerName");
+        const name = inp.value.trim() || `Player ${players.length + 1}`;
+        const id = "p" + Date.now();
+        players.push({ id, name, shots: [] });
+        activePlayerId = id;
+        inp.value = "";
+        shotClockStart = performance.now();
+        playClickSound();
+        renderAll();
+      });
+
+      populateVoices();
+      if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      function setTheme(theme) {
+        document.body.setAttribute("data-theme", theme);
+        document.querySelectorAll("button[data-theme-btn]").forEach(b => {
+          const active = b.dataset.themeBtn === theme;
+          b.className = active
+            ? "px-2 py-1 rounded-lg text-[11px] font-semibold bg-[#5F7D6A] text-white cursor-pointer transition"
+            : "px-2 py-1 rounded-lg text-[11px] font-semibold text-[#6B7578] cursor-pointer transition";
+        });
+        try { localStorage.setItem("hoopmatrix_theme", theme); } catch (_) {}
+      }
+      document.querySelectorAll("button[data-theme-btn]").forEach(btn => {
+        btn.addEventListener("click", () => setTheme(btn.dataset.themeBtn));
+      });
+      try {
+        const savedTheme = localStorage.getItem("hoopmatrix_theme");
+        if (savedTheme && ["light", "dark", "neon"].includes(savedTheme)) setTheme(savedTheme);
+      } catch (_) {}
+
+      document.querySelectorAll("button[data-dock-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.dockTab;
+          document.querySelectorAll("button[data-dock-tab]").forEach(b => {
+            b.className = b.dataset.dockTab === target
+              ? "py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold bg-sky-500 text-slate-950 cursor-pointer transition"
+              : "py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold text-slate-300 hover:text-white cursor-pointer transition";
+          });
+          document.querySelectorAll(".dock-panel").forEach(p => {
+            p.classList.toggle("hidden", p.id !== `dockPanel-${target}`);
+          });
+        });
+      });
+
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        const menu = document.getElementById("heroActionsMenu");
+        const btn = document.getElementById("mobileMenuBtn");
+        const isOpen = !menu.classList.contains("hidden");
+        menu.classList.toggle("hidden", isOpen);
+        menu.classList.toggle("flex", !isOpen);
+        btn.setAttribute("aria-expanded", String(!isOpen));
+      });
+
+      document.getElementById("musicToggleBtn").addEventListener("click", () => {
+        musicEnabled = !musicEnabled;
+        document.getElementById("musicLabel").textContent = musicEnabled ? "Music: On" : "Music: Off";
+        if (musicEnabled) startSoftAmbientMusic();
+      });
+
+      document.getElementById("musicTrackSelect").addEventListener("change", (e) => {
+        musicTrack = e.target.value;
+        if (musicEnabled) startSoftAmbientMusic();
+      });
+
+      document.getElementById("level2ToggleBtn").addEventListener("click", (e) => {
+        level2Enabled = !level2Enabled;
+        e.target.textContent = level2Enabled ? "Level 2: Wind & Defender (On)" : "Level 2: Wind & Defender (Off)";
+        e.target.className = level2Enabled
+          ? "px-3 py-1.5 rounded-xl border border-[#D17A52] bg-[#FAEDE6] text-xs font-semibold text-[#B55F38] cursor-pointer transition"
+          : "px-3 py-1.5 rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] hover:bg-[#EFECE6] text-xs font-semibold text-[#2C3639] cursor-pointer transition";
+        rollWind();
+        updateSweetSpotUI();
+      });
+
+      document.getElementById("heatmapToggleBtn").addEventListener("click", (e) => {
+        heatmapEnabled = !heatmapEnabled;
+        e.target.textContent = heatmapEnabled ? "Court Heatmap: On" : "Court Heatmap: Off";
+        e.target.className = heatmapEnabled
+          ? "px-3 py-1.5 rounded-xl border border-[#E2DDD3] bg-[#E8EFEA] hover:bg-[#D8E5DD] text-xs font-semibold text-[#3B5545] cursor-pointer transition"
+          : "px-3 py-1.5 rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] text-xs font-semibold text-[#6B7578] cursor-pointer transition";
+        updateCourtHeatmap();
+      });
+
+      document.getElementById("simDotBtn").addEventListener("click", () => {
+        simMatrixMode = "dot";
+        renderSimilarityMatrices();
+      });
+      document.getElementById("simCosBtn").addEventListener("click", () => {
+        simMatrixMode = "cosine";
+        renderSimilarityMatrices();
+      });
+
+      // Live Same-Browser Tab Sync via BroadcastChannel
+      let hoopChannel = null;
+      try {
+        if ("BroadcastChannel" in window) {
+          hoopChannel = new BroadcastChannel("hoopmatrix_mth101_sync");
+          hoopChannel.onmessage = (ev) => {
+            if (ev.data && ev.data.type === "player_update") {
+              const inc = ev.data.player;
+              const existing = players.find(x => x.id === inc.id);
+              if (existing) existing.shots = inc.shots;
+              else players.push(inc);
+              renderSimilarityMatrices();
+            }
+          };
+        }
+      } catch (_) {}
+
+      // Auto-import players from Shareable Class Link (#sync=...) on load
+      try {
+        if (window.location.hash && window.location.hash.startsWith("#sync=")) {
+          const decoded = JSON.parse(decodeURIComponent(window.location.hash.slice(6)));
+          const items = Array.isArray(decoded) ? decoded : [decoded];
+          if (items.length > 0) {
+            gameMode = "multi";
+            players = items.map((item, idx) => {
+              const name = String(item.n || item.name || `Player ${idx + 1}`).slice(0, 20);
+              const shots = [];
+              const v = Array.isArray(item.v) ? item.v : [0, 0, 0, 0, 0];
+              for (let zId = 0; zId < 5; zId++) {
+                const m = Math.min(5, Math.max(0, Number(v[zId]) || 0));
+                for (let k = 0; k < 5; k++) shots.push({ zoneId: zId, made: k < m ? 1 : 0, timeSec: 1.5 });
+              }
+              return { id: "sync_" + idx + "_" + Date.now(), name, shots };
+            });
+            activePlayerId = players[0].id;
+            renderAll();
+            showToast(`Loaded ${players.length} player(s) from Class Link!`);
+          }
+        }
+      } catch (_) {}
+
+      document.getElementById("copyClassLinkBtn").addEventListener("click", () => {
+        const compact = players.map(p => ({ n: p.name, v: computePlayerStats(p).zoneMade }));
+        const base = window.location.href.split("#")[0];
+        const link = base + "#sync=" + encodeURIComponent(JSON.stringify(compact));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).catch(() => {});
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = link; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        showToast("Copied Shareable Class Link!");
+      });
+
+      document.getElementById("copyPlayerCodeBtn").addEventListener("click", () => {
+        const p = getActivePlayer();
+        const st = computePlayerStats(p);
+        const payload = JSON.stringify({ name: p.name, v: st.zoneMade, shots: p.shots });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).catch(() => {});
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = payload; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        showToast(`Copied ${p.name}'s shot code!`);
+      });
+
+      document.getElementById("importCodeBtn").addEventListener("click", () => {
+        const raw = document.getElementById("importCodeInput").value.trim();
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          const items = Array.isArray(parsed) ? parsed : [parsed];
+          gameMode = "multi";
+          items.forEach(item => {
+            const name = String(item.name || `Classmate ${players.length + 1}`).slice(0, 20);
+            let shots = Array.isArray(item.shots) ? item.shots : [];
+            if (shots.length === 0 && Array.isArray(item.v) && item.v.length === 5) {
+              // Reconstruct 5 shots per zone from summary vector v
+              for (let zId = 0; zId < 5; zId++) {
+                const m = Math.min(5, Math.max(0, Number(item.v[zId]) || 0));
+                for (let k = 0; k < 5; k++) shots.push({ zoneId: zId, made: k < m ? 1 : 0, timeSec: 1.5 });
+              }
+            }
+            const id = "p" + Date.now() + Math.floor(Math.random() * 1000);
+            players.push({ id, name, shots: shots.slice(0, MAX_ATTEMPTS) });
+          });
+          document.getElementById("importCodeInput").value = "";
+          renderAll();
+          showToast(`Imported ${items.length} player(s) into Class Matrix!`);
+        } catch (_) {
+          showToast("Invalid JSON shot code. Check format and try again.");
+        }
+      });
+
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById("soundIcon").innerHTML = soundEnabled ? "&#128266;" : "&#128263;";
+        document.getElementById("soundLabel").textContent = soundEnabled ? "Sound On" : "Muted";
+        if (crowdAmbienceGain) crowdAmbienceGain.gain.value = soundEnabled ? 0.045 * broadcastVolume : 0;
+        if (!soundEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      });
+
+      document.getElementById("anchorToggleBtn").addEventListener("click", (e) => {
+        anchorEnabled = !anchorEnabled;
+        e.target.textContent = anchorEnabled ? "Anchor Voice: On" : "Anchor Voice: Muted";
+        e.target.className = anchorEnabled
+          ? "px-2.5 py-1 rounded-lg bg-[#5F7D6A] hover:bg-[#4E6958] text-white font-semibold cursor-pointer transition"
+          : "px-2.5 py-1 rounded-lg bg-[#4A5558] hover:bg-[#3A4346] text-white/80 font-semibold cursor-pointer transition";
+        if (!anchorEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      });
+
+      document.getElementById("voiceSelect").addEventListener("change", (e) => {
+        selectedVoiceURI = e.target.value;
+        speakBroadcast("Mic check from IISER Mohali Arena!", true);
+      });
+
+      document.getElementById("broadcastVol").addEventListener("input", (e) => {
+        broadcastVolume = parseFloat(e.target.value);
+        if (crowdAmbienceGain && soundEnabled) crowdAmbienceGain.gain.value = 0.045 * broadcastVolume;
+      });
+
+      document.getElementById("anchorRate").addEventListener("input", (e) => {
+        anchorSpeechRate = parseFloat(e.target.value);
+      });
+
+      document.getElementById("modeSingleBtn").addEventListener("click", () => {
+        gameMode = "single"; playClickSound(); renderAll();
+      });
+      document.getElementById("modeMultiBtn").addEventListener("click", () => {
+        gameMode = "multi";
+        if (players.length === 1) players.push({ id: "p2", name: "Player 2", shots: [] });
+        playClickSound(); renderAll();
+      });
+      document.getElementById("editPlayerNameInput").addEventListener("input", (e) => {
+        getActivePlayer().name = e.target.value.trim() || "Player";
+        renderPlayerTabs(); renderFlowchart(); renderSimilarityMatrices(); renderObservationAndZones();
+      });
+
+      document.getElementById("insertAutoSummaryBtn").addEventListener("click", () => {
+        const p = getActivePlayer();
+        const st = computePlayerStats(p);
+        const summary = `${p.name}: ${st.made}/${st.attempts} (${st.pct.toFixed(1)}%), PPS=${st.pps.toFixed(2)}, AvgTime=${st.avgTime.toFixed(5)}s, B_i=[${st.zoneMade.join(", ")}].`;
+        notesEl.value = notesEl.value ? `${notesEl.value}\n${summary}` : summary;
+        try { localStorage.setItem("hoopmatrix_notes", notesEl.value); } catch (_) {}
+        showToast("Inserted matrix summary into notes.");
+      });
+      document.getElementById("clearNotesBtn").addEventListener("click", () => {
+        notesEl.value = "";
+        try { localStorage.setItem("hoopmatrix_notes", ""); } catch (_) {}
+      });
+
+      let isCourtFullscreen = false;
+      function setCourtFullscreen(full) {
+        isCourtFullscreen = full;
+        const card = document.getElementById("courtCard");
+        const btn = document.getElementById("fullscreenCourtBtn");
+        if (full) {
+          card.classList.add("court-fullscreen");
+          btn.innerHTML = "&#x2715; Normal View";
+          try { if (card.requestFullscreen && !document.fullscreenElement) card.requestFullscreen().catch(() => {}); } catch (_) {}
+        } else {
+          card.classList.remove("court-fullscreen");
+          btn.innerHTML = "&#x26F6; Full Screen";
+          try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (_) {}
+        }
+        setTimeout(resizeThreeCourt, 50);
+      }
+
+      document.getElementById("fullscreenCourtBtn").addEventListener("click", () => {
+        setCourtFullscreen(!isCourtFullscreen);
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && isCourtFullscreen) {
+          setCourtFullscreen(false);
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Escape" && isCourtFullscreen) {
+          setCourtFullscreen(false);
+          return;
+        }
+        if (e.code === "Space" && isUnlocked && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          shootOnce();
+        }
+      });
+
+      window.addEventListener("resize", resizeThreeCourt);
+
+      renderZoneWeightInputs();
+      document.getElementById("resetWeightsBtn").addEventListener("click", () => {
+        [3, 3, 3, 2, 2].forEach((pts, i) => { ZONES[i].pts = pts; });
+        renderZoneWeightInputs();
+        renderAll();
+        showToast("Zone point weights reset to 3/3/3/2/2.");
+      });
+
+      renderAll();
+      requestAnimationFrame(mainLoop);
+    });
+  </script>
+</body>
+</html>
